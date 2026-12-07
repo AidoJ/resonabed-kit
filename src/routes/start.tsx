@@ -8,6 +8,8 @@ import { HeroVideo, heroPosterUrl } from "@/components/hero-video";
 import { BusinessRevenueCalculator } from "@/components/roi-calculator";
 import { TestimonialSection } from "@/components/testimonial-section";
 import { PackageCard } from "@/components/package-card";
+import { KitShowcase } from "@/components/kit-showcase";
+import sessionPhoto from "@/assets/resonabed-hero-1536-img.webp";
 import {
   FaqList,
   LandingFooter,
@@ -177,6 +179,9 @@ function PractitionerLanding() {
         </div>
       </section>
 
+      {/* WHAT'S IN THE KIT (product photos) */}
+      <KitShowcase />
+
       {/* REVENUE */}
       <BusinessRevenueCalculator
         packages={{ essentials: pkgs.essentials, pro: pkgs.pro, platinum: pkgs.platinum }}
@@ -193,34 +198,48 @@ function PractitionerLanding() {
 
       {/* HOW IT WORKS */}
       <section className="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-24">
-        <SectionHeading eyebrow="How it works" title="From box to first session." />
-        <ol className="mt-12 grid gap-6 md:grid-cols-3">
-          {[
-            {
-              n: "01",
-              title: "Fit the kit",
-              body: `Mount the two tactile transducers under your table and connect the amplifier. Allow ${FITTING_TIME}.`,
-            },
-            {
-              n: "02",
-              title: "Set up the app",
-              body: "Add your services and open bookings on your own clinic webpage.",
-            },
-            {
-              n: "03",
-              title: "Run the session",
-              body: "Your client rests on the table with headphones on. Each track pairs a Solfeggio tone you hear with low-frequency vibration between 25 and 120 Hz that you feel.",
-            },
-          ].map((s) => (
-            <li key={s.n} className="rounded-2xl bg-card p-7 shadow-soft">
-              <div className="text-xs font-medium tracking-[0.24em] text-brand-violet-strong">
-                {s.n}
-              </div>
-              <h3 className="mt-3 text-base font-medium text-brand-indigo">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+          <div className="overflow-hidden rounded-[1.75rem] border border-border shadow-soft">
+            <img
+              src={sessionPhoto}
+              alt="A client resting on a Resonabed vibroacoustic table during a session"
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div>
+            <SectionHeading eyebrow="How it works" title="From box to first session." />
+            <ol className="mt-10 space-y-5">
+              {[
+                {
+                  n: "01",
+                  title: "Fit the kit",
+                  body: `Mount the two tactile transducers under your table and connect the amplifier. Allow ${FITTING_TIME}.`,
+                },
+                {
+                  n: "02",
+                  title: "Set up the app",
+                  body: "Add your services and open bookings on your own clinic webpage.",
+                },
+                {
+                  n: "03",
+                  title: "Run the session",
+                  body: "Your client rests on the table with headphones on. Each track pairs a Solfeggio tone you hear with low-frequency vibration between 25 and 120 Hz that you feel.",
+                },
+              ].map((s) => (
+                <li key={s.n} className="flex gap-5 rounded-2xl bg-card p-6 shadow-soft">
+                  <div className="text-xs font-medium tracking-[0.24em] text-brand-violet-strong">
+                    {s.n}
+                  </div>
+                  <div>
+                    <h3 className="text-base font-medium text-brand-indigo">{s.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       </section>
 
       {/* PACKAGES */}

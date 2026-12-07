@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { HeroVideo, heroPosterUrl } from "@/components/hero-video";
 import { TestimonialSection } from "@/components/testimonial-section";
 import { HomeOrderPanel } from "@/components/home-order-panel";
+import { kitImages } from "@/components/kit-card";
+import sessionPhoto from "@/assets/resonabed-hero-1536-img.webp";
+import jblHeadphones from "@/assets/jbl-tune-530-headphones-transparent.png";
 import {
   FaqList,
   LandingFooter,
@@ -144,25 +147,73 @@ function HomeLanding() {
 
       {/* WHAT IT IS */}
       <section className="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-24">
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <SectionHeading
             eyebrow="What it is"
             title="Sound you can feel."
             intro="Vibroacoustic therapy (VAT) plays low-frequency sound through the table so you feel it as gentle vibration while music plays in your headphones. Each Resonabed track pairs a Solfeggio tone you hear with a vibroacoustic layer between 25 and 120 Hz that you feel."
           />
-          <div>
-            <h3 className="text-base font-medium text-brand-indigo">What's in the box</h3>
-            <ul className="mt-4 space-y-3">
-              {packageKitList("home").map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-violet-strong" />
-                  <span className="text-foreground/90">{item}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="overflow-hidden rounded-[1.75rem] border border-border shadow-soft">
+            <img
+              src={sessionPhoto}
+              alt="A person resting on a Resonabed vibroacoustic table"
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
           </div>
         </div>
-        <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
+
+        <div className="mt-16">
+          <h3 className="text-center text-xl font-light text-brand-indigo md:text-2xl">
+            What's in the box
+          </h3>
+          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {[
+              {
+                src: kitImages.transducer,
+                alt: "Douk Audio tactile transducer",
+                label: "2 tactile transducers",
+              },
+              { src: kitImages.amplifier, alt: "100W Nobsound amplifier", label: "100W amplifier" },
+              {
+                src: jblHeadphones,
+                alt: "White JBL Tune 530 headphones",
+                label: "JBL Tune 530 headphones",
+              },
+              {
+                src: kitImages.tablet,
+                alt: "10 inch tablet showing the Resonabed app",
+                label: '10" tablet with the app',
+              },
+            ].map((k) => (
+              <figure
+                key={k.label}
+                className="rounded-2xl border border-border bg-card p-4 shadow-soft"
+              >
+                <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-white">
+                  <img
+                    src={k.src}
+                    alt={k.alt}
+                    loading="lazy"
+                    className="max-h-full w-auto object-contain"
+                  />
+                </div>
+                <figcaption className="mt-3 text-center text-sm font-medium text-brand-indigo">
+                  {k.label}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <ul className="mx-auto mt-10 grid max-w-4xl gap-3 sm:grid-cols-2">
+            {packageKitList("home").map((item) => (
+              <li key={item} className="flex items-start gap-3 text-sm">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-violet-strong" />
+                <span className="text-foreground/90">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-10 text-center text-xs leading-relaxed text-muted-foreground">
           Research into vibroacoustic therapy has looked at relaxation, stress and sleep. The
           studies did not test Resonabed and individual experiences vary.{" "}
           <Link to="/research" className="underline underline-offset-4 hover:text-brand-indigo">
