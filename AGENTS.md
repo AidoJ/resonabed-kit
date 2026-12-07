@@ -47,3 +47,10 @@
 - Unsubscribes block every app email and can't be bypassed, so admin Purchases and Invoices show a per-buyer warning from src/lib/email-unsubscribe.server.ts instead.
 - The private order link is the buyer's fallback when emails are blocked: the order page shows the Home access code or clinic setup status from server code (rules in the pure, tested src/lib/order-page-rules.ts), and sendWithFreshOrderToken puts the previous link back when an email isn't delivered so a link the buyer holds never silently dies.
 - "Deposit overdue" (bank-transfer deposit unpaid 30+ days after its invoice) is computed on read from src/lib/order-page-rules.ts and only flagged on the admin Invoices page; such orders are never deleted automatically.
+
+## Ad landing pages and tracking
+
+- /start (practitioners) and /at-home (home buyers) are ad landing pages: no site navigation, `noindex`, out of the sitemap. /at-home is not under /home because robots.txt blocks /home (the home-user app).
+- /car is the short link printed as the car-wrap QR code; it redirects to /start with car UTM tags. Never remove it.
+- PackageCard (src/components/package-card.tsx) is the one business reserve flow, shared by the homepage and /start. The homepage FAQ lives in src/lib/site-faq.ts; landing pages pick questions with faqByQuestion so wording never drifts.
+- Funnel tracking (src/lib/funnel-track.ts) is a no-op until VITE_META_PIXEL_ID is set. The pixel only loads on the public pages in its allow-list, never on the app, clinic pages or token links (order/offer URLs), and in-app navigation auto-tracking is disabled. A booked demo is tracked only from Calendly's confirmation message, not from opening the popup.

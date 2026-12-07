@@ -108,7 +108,8 @@ describe("owner approval round", () => {
   it("uses Nobsound everywhere and the same Basic device wording", () => {
     const files = sourceFiles(src).map((f) => readFileSync(f, "utf8"));
     expect(files.some((t) => /Nobo Sound/i.test(t))).toBe(false);
-    const home = read("routes/index.tsx").replace(/\s+/g, " ");
+    // The homepage FAQ lives in lib/site-faq.ts (shared with the ad landing pages).
+    const home = (read("routes/index.tsx") + " " + read("lib/site-faq.ts")).replace(/\s+/g, " ");
     expect(home.match(/the phone, tablet or laptop you already use\. Tablet not included\./g)?.length).toBe(3);
     expect(read("lib/package-structured-data.ts")).toContain(
       "Runs on the phone, tablet or laptop you already use. Tablet not included.",
