@@ -6,8 +6,9 @@ import amplifierUrl from "@/assets/kit-amplifier.webp";
 import tabletUrl from "@/assets/kit-tablet.webp";
 import solfeggioUrl from "@/assets/kit-solfeggio.webp";
 import headphonesUrl from "@/assets/jbl-tune-530-headphones-transparent.png";
-import posterAsset from "@/assets/resonabed-poster.jpg.asset.json";
-const brochureUrl = posterAsset.url;
+// The marketing card shows the real DL flyer (the same artwork as /flyer), not the hero poster.
+import flyerOutside from "@/assets/resonabed-flyer-outside.jpg.asset.json";
+const brochureUrl = flyerOutside.url;
 
 export const kitImages = {
   transducer: transducerUrl,
