@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/funnel-track";
 import { createKitCheckoutSession, requestKitEftInvoice } from "@/lib/checkout.functions";
 import { EmbeddedCheckoutDialog } from "@/components/embedded-checkout-dialog";
 import { PromoStepDialog } from "@/components/promo-step-dialog";
@@ -96,6 +97,12 @@ export function HomeOrderPanel({ pkg, depositCents }: { pkg: PackageDef; deposit
   };
 
   const handleOrder = (which: "full" | "installments") => {
+    track("InitiateCheckout", {
+      content_name: "Home",
+      content_ids: ["home"],
+      value: pkg.listCents / 100,
+      currency: "AUD",
+    });
     setPendingPlan(which);
     setShippingChoice(null);
     setShippingOpen(true);

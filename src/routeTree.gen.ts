@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AtHomeRouteImport } from './routes/at-home'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CarRouteImport } from './routes/car'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as FlyerRouteImport } from './routes/flyer'
 import { Route as ForHomeRouteImport } from './routes/for-home'
@@ -21,6 +23,7 @@ import { Route as PractitionersRouteImport } from './routes/practitioners'
 import { Route as ResearchRouteImport } from './routes/research'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StartRouteImport } from './routes/start'
 import { Route as VibroacousticSoundBedRouteImport } from './routes/vibroacoustic-sound-bed'
 import { Route as VibroacousticTherapyBedRouteImport } from './routes/vibroacoustic-therapy-bed'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -95,9 +98,19 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AtHomeRoute = AtHomeRouteImport.update({
+  id: '/at-home',
+  path: '/at-home',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CarRoute = CarRouteImport.update({
+  id: '/car',
+  path: '/car',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -143,6 +156,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VibroacousticSoundBedRoute = VibroacousticSoundBedRouteImport.update({
@@ -498,7 +516,9 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/at-home': typeof AtHomeRoute
   '/auth': typeof AuthRoute
+  '/car': typeof CarRoute
   '/demo': typeof DemoRoute
   '/flyer': typeof FlyerRoute
   '/for-home': typeof ForHomeRoute
@@ -508,6 +528,7 @@ export interface FileRoutesByFullPath {
   '/research': typeof ResearchRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/start': typeof StartRoute
   '/vibroacoustic-sound-bed': typeof VibroacousticSoundBedRoute
   '/vibroacoustic-therapy-bed': typeof VibroacousticTherapyBedRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -575,7 +596,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/at-home': typeof AtHomeRoute
   '/auth': typeof AuthRoute
+  '/car': typeof CarRoute
   '/demo': typeof DemoRoute
   '/flyer': typeof FlyerRoute
   '/for-home': typeof ForHomeRoute
@@ -584,6 +607,7 @@ export interface FileRoutesByTo {
   '/research': typeof ResearchRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/start': typeof StartRoute
   '/vibroacoustic-sound-bed': typeof VibroacousticSoundBedRoute
   '/vibroacoustic-therapy-bed': typeof VibroacousticTherapyBedRoute
   '/audio': typeof AuthenticatedAudioRoute
@@ -651,7 +675,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/at-home': typeof AtHomeRoute
   '/auth': typeof AuthRoute
+  '/car': typeof CarRoute
   '/demo': typeof DemoRoute
   '/flyer': typeof FlyerRoute
   '/for-home': typeof ForHomeRoute
@@ -661,6 +687,7 @@ export interface FileRoutesById {
   '/research': typeof ResearchRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/start': typeof StartRoute
   '/vibroacoustic-sound-bed': typeof VibroacousticSoundBedRoute
   '/vibroacoustic-therapy-bed': typeof VibroacousticTherapyBedRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -730,7 +757,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/at-home'
     | '/auth'
+    | '/car'
     | '/demo'
     | '/flyer'
     | '/for-home'
@@ -740,6 +769,7 @@ export interface FileRouteTypes {
     | '/research'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/start'
     | '/vibroacoustic-sound-bed'
     | '/vibroacoustic-therapy-bed'
     | '/admin'
@@ -807,7 +837,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/at-home'
     | '/auth'
+    | '/car'
     | '/demo'
     | '/flyer'
     | '/for-home'
@@ -816,6 +848,7 @@ export interface FileRouteTypes {
     | '/research'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/start'
     | '/vibroacoustic-sound-bed'
     | '/vibroacoustic-therapy-bed'
     | '/audio'
@@ -882,7 +915,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/at-home'
     | '/auth'
+    | '/car'
     | '/demo'
     | '/flyer'
     | '/for-home'
@@ -892,6 +927,7 @@ export interface FileRouteTypes {
     | '/research'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/start'
     | '/vibroacoustic-sound-bed'
     | '/vibroacoustic-therapy-bed'
     | '/_authenticated/admin'
@@ -961,7 +997,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AtHomeRoute: typeof AtHomeRoute
   AuthRoute: typeof AuthRoute
+  CarRoute: typeof CarRoute
   DemoRoute: typeof DemoRoute
   FlyerRoute: typeof FlyerRoute
   ForHomeRoute: typeof ForHomeRoute
@@ -971,6 +1009,7 @@ export interface RootRouteChildren {
   ResearchRoute: typeof ResearchRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StartRoute: typeof StartRoute
   VibroacousticSoundBedRoute: typeof VibroacousticSoundBedRoute
   VibroacousticTherapyBedRoute: typeof VibroacousticTherapyBedRoute
   OSlugRoute: typeof OSlugRoute
@@ -1004,11 +1043,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/at-home': {
+      id: '/at-home'
+      path: '/at-home'
+      fullPath: '/at-home'
+      preLoaderRoute: typeof AtHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/car': {
+      id: '/car'
+      path: '/car'
+      fullPath: '/car'
+      preLoaderRoute: typeof CarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -1072,6 +1125,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vibroacoustic-sound-bed': {
@@ -1664,7 +1724,9 @@ const HomeRouteWithChildren = HomeRoute._addFileChildren(HomeRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AtHomeRoute: AtHomeRoute,
   AuthRoute: AuthRoute,
+  CarRoute: CarRoute,
   DemoRoute: DemoRoute,
   FlyerRoute: FlyerRoute,
   ForHomeRoute: ForHomeRoute,
@@ -1674,6 +1736,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResearchRoute: ResearchRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StartRoute: StartRoute,
   VibroacousticSoundBedRoute: VibroacousticSoundBedRoute,
   VibroacousticTherapyBedRoute: VibroacousticTherapyBedRoute,
   OSlugRoute: OSlugRoute,
