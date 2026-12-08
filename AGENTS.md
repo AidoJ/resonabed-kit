@@ -56,3 +56,5 @@
 - /car is the short link printed as the car-wrap QR code; it redirects to /start with car UTM tags. Never remove it.
 - PackageCard (src/components/package-card.tsx) is the one business reserve flow, shared by the homepage and /start. The homepage FAQ lives in src/lib/site-faq.ts; landing pages pick questions with faqByQuestion so wording never drifts.
 - Funnel tracking (src/lib/funnel-track.ts) is a no-op until VITE_META_PIXEL_ID is set. The pixel only loads on the public pages in its allow-list, never on the app, clinic pages or token links (order/offer URLs), and in-app navigation auto-tracking is disabled. A booked demo is tracked only from Calendly's confirmation message, not from opening the popup.
+
+- /start uses scoped editorial tokens and the editorial presentation of PackageCard; its calculator rules live in the pure tested practitioner-earnings module so checkout remains shared and other pages retain their theme.

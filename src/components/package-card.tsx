@@ -37,6 +37,7 @@ export function PackageCard({
   description,
   features,
   highlighted,
+  presentation = "standard",
 }: {
   name: string;
   packageKey: BusinessPackageKey;
@@ -47,6 +48,7 @@ export function PackageCard({
   description: string;
   features: string[];
   highlighted?: boolean;
+  presentation?: "standard" | "editorial";
 }) {
   const startCheckout = useServerFn(createKitCheckoutSession);
   const requestInvoice = useServerFn(requestKitEftInvoice);
@@ -177,13 +179,23 @@ export function PackageCard({
 
   return (
     <div
-      className={
+      className={presentation === "editorial" ? "start-package" + (highlighted ? " start-package-featured" : "") :
         "relative overflow-hidden rounded-3xl border p-9 md:p-10 " +
         (highlighted
           ? "border-transparent bg-brand-ink text-white shadow-lift"
           : "border-border bg-card text-foreground shadow-soft")
       }
     >
+      {presentation === "editorial" ? (
+        <div className="start-package-content">
+          <h3>{name}</h3>
+          <p className="start-package-price">{price}</p>
+          <p className="start-package-description">{description}</p>
+          <Button className={highlighted ? "start-button" : "start-button start-button-outline"} onClick={() => handleOrder("full")} disabled={loading !== null}>
+            {loading ? "Preparing checkout…" : `Reserve with ${deposit}`}
+          </Button>
+        </div>
+      ) : <>
       {highlighted ? (
         <div
           aria-hidden
@@ -315,6 +327,7 @@ export function PackageCard({
         </div>
       </div>
 
+      </>}
       <EmbeddedCheckoutDialog
         clientSecret={clientSecret}
         onClose={() => {

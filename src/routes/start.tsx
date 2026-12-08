@@ -1,307 +1,151 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BedSingle, ClipboardList, Tablet } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { HeroVideo, heroPosterUrl } from "@/components/hero-video";
-import { BusinessRevenueCalculator } from "@/components/roi-calculator";
-import { TestimonialSection } from "@/components/testimonial-section";
 import { PackageCard } from "@/components/package-card";
-import { KitShowcase } from "@/components/kit-showcase";
-import {
-  FaqList,
-  LandingFooter,
-  LandingHero,
-  SectionHeading,
-  StickyMobileAction,
-} from "@/components/landing-shell";
-import { THERAPIST_TESTIMONIALS } from "@/lib/testimonials";
-import {
-  ORDER_DEPOSIT_CENTS,
-  PACKAGES,
-  applyPricing,
-  money,
-  type KitPricing,
-} from "@/lib/packages";
 import { getKitPricing } from "@/lib/pricing.functions";
-import { FITTING_TIME, packageKitList } from "@/lib/kit-contents";
-import { CARD_DESCRIPTIONS } from "@/lib/package-structured-data";
-import { WELLBEING_DISCLAIMER, faqByQuestion } from "@/lib/site-faq";
-import { useHeroOutOfView } from "@/hooks/use-hero-out-of-view";
+import { applyPricing, type KitPricing } from "@/lib/packages";
 import { getUtm, track, validateUtmSearch } from "@/lib/funnel-track";
+import { absoluteUrl } from "@/lib/seo";
+import { adjustEarningsValue, earningsResult, PRICE_LIMITS, SESSION_LIMITS } from "@/lib/practitioner-earnings";
+import logo from "@/assets/resonabed-logo.svg.asset.json";
+import hero from "@/assets/practitioner-resting.jpg.asset.json";
+import demo from "@/assets/practitioner-demo.jpg.asset.json";
+import flyer from "@/assets/practitioner-flyers.png.asset.json";
 
-/**
- * Ad landing page for practitioners (Facebook, Instagram, flyers, the car QR
- * code via /car). One path, no site navigation, kept out of search so it
- * never competes with the homepage.
- */
-
-const TITLE = "Add vibroacoustic therapy to your practice | Resonabed";
-const DESCRIPTION =
-  "Turn the treatment table you already own into a vibroacoustic therapy bed. Equipment, session app, bookable webpage and flyers. Book a free demo.";
-
-const FAQ = faqByQuestion([
-  "Which tables are compatible?",
-  "How long does setup take?",
-  "How do payments and dispatch work?",
-  "What about the app and music licence?",
-  "Who should not use a session?",
-  "What warranty and support are included?",
-]);
-
+const TITLE = "Resonabed for practitioners | Vibroacoustic therapy for your practice";
+const DESCRIPTION = "Add vibroacoustic therapy to the treatment table you already own. Kit, session app and marketing in one package. Free demos in Brisbane, Gold Coast and Sunshine Coast.";
+const QUESTIONS = [
+  ["Will it fit my table?", "Any sturdy timber-base treatment table. The transducers mount under the tabletop. Metal or heavily padded bases don't carry the vibration well. Send us a photo if you're unsure, or choose Platinum."],
+  ["How long does setup take?", "1 to 3 hours, depending on how handy you are with tools. Setup videos are in the app."],
+  ["Are there ongoing costs?", "Business packages include a 12 month music licence, renewable after that. There are no per-session fees."],
+  ["Who shouldn't have a session?", "The app includes a screening step and safe-use guidance you complete with each client before their first session. It supports your professional judgement and doesn't replace it."],
+];
 export const Route = createFileRoute("/start")({
   staticData: { sitemap: false },
   validateSearch: validateUtmSearch,
   loader: async (): Promise<{ pricing: KitPricing }> => {
-    try {
-      return { pricing: await getKitPricing() };
-    } catch {
-      return { pricing: applyPricing([]) };
-    }
+    try { return { pricing: await getKitPricing() }; }
+    catch { return { pricing: applyPricing([]) }; }
   },
   head: () => ({
     meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
+      { title: TITLE }, { name: "description", content: DESCRIPTION },
       { name: "robots", content: "noindex, follow" },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE }, { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" }, { property: "og:url", content: absoluteUrl("/start") },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: TITLE }, { name: "twitter:description", content: DESCRIPTION },
     ],
-    links: [{ rel: "preload", as: "image", href: heroPosterUrl }],
+    links: [
+      { rel: "canonical", href: absoluteUrl("/start") },
+      { rel: "preload", as: "image", href: hero.url },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT@0,144,300,100;1,144,300,100&display=swap" },
+    ],
   }),
   component: PractitionerLanding,
 });
 
 function PractitionerLanding() {
-  const navigate = useNavigate();
-  const fetchPricing = useServerFn(getKitPricing);
-  const { pricing: serverPricing } = Route.useLoaderData();
-  const { data: pricing } = useQuery({
-    queryKey: ["kit-pricing"],
-    queryFn: () => fetchPricing(),
-    staleTime: 5 * 60_000,
-    initialData: serverPricing,
-  });
-  const pkgs = pricing?.packages ?? PACKAGES;
-  const depositCents = pricing?.depositCents ?? ORDER_DEPOSIT_CENTS;
-  const { heroEndRef, out } = useHeroOutOfView();
-
-  useEffect(() => {
-    track("ViewContent", { content_name: "Practitioner landing page" });
-  }, []);
-
+  const { pricing } = Route.useLoaderData();
+  const [sessions, setSessions] = useState(SESSION_LIMITS.initial);
+  const [price, setPrice] = useState(PRICE_LIMITS.initial);
+  const result = earningsResult(sessions, price);
+  useEffect(() => { track("ViewContent", { content_name: "Practitioner landing page" }); }, []);
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <LandingHero>
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 pb-20 pt-4 md:px-10 md:pb-24 lg:grid-cols-2 lg:gap-10">
-          <div className="flex flex-col justify-center">
-            <span className="mb-5 text-xs font-medium uppercase tracking-[0.18em] text-white/75">
-              For massage therapists and wellness practitioners
-            </span>
-            <h1 className="max-w-[16ch] text-4xl font-light leading-[1.08] sm:text-5xl xl:text-6xl">
-              Add a new service to the table you already own.
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
-              Resonabed turns a compatible timber-base treatment table into a vibroacoustic therapy
-              (VAT) bed. Your client lies down, puts on headphones, and feels the music as gentle
-              vibration through the table.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Button
-                asChild
-                className="h-12 rounded-full bg-white px-7 text-[15px] font-medium text-brand-indigo hover:bg-white/90"
-              >
-                <Link to="/book-a-demo" search={() => getUtm()}>
-                Book a free demo
-                <ArrowRight className="ml-1.5 h-4 w-4" />
-              </Link>
-              </Button>
-              <a href="#packages">
-                <Button
-                  variant="outline"
-                  className="h-12 rounded-full border-white/30 bg-transparent px-7 text-[15px] font-medium text-white hover:bg-white/10 hover:text-white"
-                >
-                  See packages and prices
-                </Button>
-              </a>
-            </div>
-            <p className="mt-5 max-w-xl text-sm text-white/65">
-              In-person demos in Brisbane, the Gold Coast and the Sunshine Coast. Online
-              walkthroughs everywhere else.
-            </p>
-          </div>
-          <div className="relative flex items-center">
-            <div className="relative w-full overflow-hidden rounded-[1.75rem] border border-white/10 shadow-2xl">
-              <HeroVideo />
-            </div>
-          </div>
+    <main className="start-editorial" onClick={(event) => {
+      if (!(event.target instanceof Element)) return;
+      const anchor = event.target.closest('a[href^="#"]');
+      const href = anchor?.getAttribute("href");
+      if (!href) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+      window.history.replaceState(null, "", href);
+    }}>
+      <header className="start-wrap start-nav">
+        <Link to="/" aria-label="Resonabed home"><img src={logo.url} alt="Resonabed" className="start-logo" /></Link>
+        <nav aria-label="Page navigation">
+          <a className="start-nav-link" href="#how">How it works</a>
+          <a className="start-nav-link" href="#included">What's included</a>
+          <Button asChild className="start-button start-nav-button"><a href="#demo">Request a demo</a></Button>
+        </nav>
+      </header>
+      <section className="start-wrap start-two start-hero">
+        <div>
+          <p className="start-eyebrow">For massage therapists and wellness practitioners</p>
+          <h1>A second therapy.<br /><em>A new income stream.</em></h1>
+          <p className="start-hero-copy">Resonabed turns the treatment table you already own into a vibroacoustic therapy bed. The kit, the session app and your marketing come together in one package.</p>
+          <Button asChild className="start-button"><a href="#demo">Book a free demo</a></Button>
+          <p className="start-small start-hero-note">Fits your table in 1 to 3 hours. Packages from $1,399.</p>
         </div>
-      </LandingHero>
-      <div ref={heroEndRef} aria-hidden />
-
-      {/* WHY */}
-      <section className="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-24">
-        <SectionHeading
-          eyebrow="Why practitioners add it"
-          title="A new service without a new room."
-        />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              icon: BedSingle,
-              title: "Use the table you already have.",
-              body: `The kit fits under a compatible timber-base table in ${FITTING_TIME}, with setup videos in the app. Or choose Platinum and start with a fully fitted table.`,
-            },
-            {
-              icon: Tablet,
-              title: "The app runs the session.",
-              body: "Screening, session choice, playback and timing in one place. It supports your judgement, it doesn't replace it.",
-            },
-            {
-              icon: ClipboardList,
-              title: "Everything to launch it.",
-              body: "Business packages include a bookable clinic webpage, the business app and 100 marketing flyers personalised for your practice.",
-            },
-          ].map(({ icon: Icon, title, body }) => (
-            <div key={title} className="rounded-2xl border border-border bg-card p-8 shadow-soft">
-              <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-tint text-brand-violet-strong">
-                <Icon className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-medium text-brand-indigo">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-            </div>
-          ))}
-        </div>
+        <figure className="start-hero-image">
+          <img src={hero.url} alt="Client resting on a Resonabed table with headphones on" fetchPriority="high" />
+          <figcaption>A new service for your treatment room.</figcaption>
+        </figure>
       </section>
-
-      {/* WHAT'S IN THE KIT (product photos) */}
-      <KitShowcase />
-
-      {/* REVENUE */}
-      <BusinessRevenueCalculator
-        packages={{ essentials: pkgs.essentials, pro: pkgs.pro, platinum: pkgs.platinum }}
-      />
-
-      {/* PROOF */}
-      <TestimonialSection
-        id="therapist-testimonials"
-        title="What the therapists say."
-        items={THERAPIST_TESTIMONIALS}
-        emptyNote="Therapist testimonials are on their way."
-        tinted
-      />
-
-      {/* HOW IT WORKS */}
-      <section className="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-24">
-        <SectionHeading eyebrow="How it works" title="From box to first session." />
-        <ol className="mt-12 grid gap-6 md:grid-cols-3">
-          {[
-            {
-              n: "01",
-              title: "Fit the kit",
-              body: `Mount the two tactile transducers under your table and connect the amplifier. Allow ${FITTING_TIME}.`,
-            },
-            {
-              n: "02",
-              title: "Set up the app",
-              body: "Add your services and open bookings on your own clinic webpage.",
-            },
-            {
-              n: "03",
-              title: "Run the session",
-              body: "Your client rests on the table with headphones on. Each track pairs a Solfeggio tone you hear with low-frequency vibration between 25 and 120 Hz that you feel.",
-            },
-          ].map((s) => (
-            <li key={s.n} className="rounded-2xl bg-card p-7 shadow-soft">
-              <div className="text-xs font-medium tracking-[0.24em] text-brand-violet-strong">
-                {s.n}
-              </div>
-              <h3 className="mt-3 text-base font-medium text-brand-indigo">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* PACKAGES */}
-      <section id="packages" className="scroll-mt-6 bg-secondary/40 py-20 md:py-24">
-        <div className="mx-auto max-w-7xl px-6 md:px-10">
-          <SectionHeading
-            eyebrow="Packages"
-            title="Basic, Pro and Platinum."
-            intro={`Reserve with a refundable ${money(depositCents)} deposit. Shipping is quoted when you reserve and charged with your balance.`}
-            center
-          />
-          <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            <PackageCard
-              name="Basic"
-              packageKey="essentials"
-              pkg={pkgs.essentials}
-              depositCents={depositCents}
-              tagline="Use your own table and device."
-              description={CARD_DESCRIPTIONS.essentials}
-              features={packageKitList("essentials")}
-            />
-            <PackageCard
-              name="Pro"
-              packageKey="pro"
-              pkg={pkgs.pro}
-              depositCents={depositCents}
-              highlighted
-              tagline="Your table, plus a dedicated tablet."
-              description={CARD_DESCRIPTIONS.pro}
-              features={packageKitList("pro")}
-            />
-            <PackageCard
-              name="Platinum"
-              packageKey="platinum"
-              pkg={pkgs.platinum}
-              depositCents={depositCents}
-              tagline="Start with a fully fitted table."
-              description={CARD_DESCRIPTIONS.platinum}
-              features={packageKitList("platinum")}
-            />
+      <section id="how" className="start-band start-section">
+        <div className="start-wrap">
+          <h2>An hour your clients can <em>feel</em>.</h2>
+          <div className="start-three start-how">
+            <div><h3>They check in</h3><p>Your client rates how they're feeling on the tablet, and the app suggests a session.</p></div>
+            <div><h3>They lie back</h3><p>A Solfeggio tone plays in the headphones while low vibration between 25 and 120 Hz moves through the table.</p></div>
+            <div><h3>The app keeps time</h3><p>It brings the session to a gentle close, so you're free to prepare for what's next.</p></div>
           </div>
         </div>
       </section>
-
-      {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-6 py-20 md:px-10 md:py-24">
-        <SectionHeading eyebrow="Questions" title="Before you decide." center />
-        <FaqList items={FAQ} />
-      </section>
-
-      {/* DEMO */}
-      <section className="bg-brand-ink py-20 text-white md:py-24">
-        <div className="mx-auto max-w-3xl px-6 text-center md:px-10">
-          <h2 className="text-3xl font-light md:text-4xl">Feel it for yourself.</h2>
-          <p className="mx-auto mt-5 max-w-xl leading-relaxed text-white/75">
-            A page can't show you sound you feel. Book a free, no-obligation demo in Brisbane, the
-            Gold Coast or the Sunshine Coast, or an online walkthrough of the equipment and app.
-          </p>
-          <Button
-            asChild
-            className="mt-8 h-12 rounded-full bg-white px-8 text-[15px] font-medium text-brand-indigo hover:bg-white/90"
-          >
-                <Link to="/book-a-demo" search={() => getUtm()}>
-            Book a free demo
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Link>
-              </Button>
+      <section className="start-wrap start-two start-section">
+        <div><h2>What it could earn.</h2><p className="start-intro">Set your own numbers. Gross session income only, before your costs.</p></div>
+        <div className="start-calculator">
+          <div className="start-calculator-row"><span>Sessions a week</span><div className="start-stepper">
+            <Button variant="ghost" aria-label="Fewer sessions" disabled={sessions <= SESSION_LIMITS.min} onClick={() => setSessions(v => adjustEarningsValue(v, -1, SESSION_LIMITS))}>−</Button>
+            <span>{sessions}</span>
+            <Button variant="ghost" aria-label="More sessions" disabled={sessions >= SESSION_LIMITS.max} onClick={() => setSessions(v => adjustEarningsValue(v, 1, SESSION_LIMITS))}>+</Button>
+          </div></div>
+          <div className="start-calculator-row"><span>Your price per session</span><div className="start-stepper">
+            <Button variant="ghost" aria-label="Lower price" disabled={price <= PRICE_LIMITS.min} onClick={() => setPrice(v => adjustEarningsValue(v, -1, PRICE_LIMITS))}>−</Button>
+            <span>${price}</span>
+            <Button variant="ghost" aria-label="Higher price" disabled={price >= PRICE_LIMITS.max} onClick={() => setPrice(v => adjustEarningsValue(v, 1, PRICE_LIMITS))}>+</Button>
+          </div></div>
+          <p className="start-result" aria-live="polite">That's <strong>${result.weekly.toLocaleString("en-AU")} a week</strong>. A Pro package ($1,599) would pay for itself in <strong className="start-accent">{result.weeks}</strong>.</p>
         </div>
       </section>
-
-      <p className="mx-auto max-w-3xl px-6 py-8 text-center text-xs leading-relaxed text-muted-foreground">
-        {WELLBEING_DISCLAIMER}
-      </p>
-      <LandingFooter />
-      <div className="h-20 md:hidden" aria-hidden />
-      <StickyMobileAction show={out} label="Book a free demo" onClick={() => void navigate({ to: "/book-a-demo", search: getUtm() })} />
+      <section id="included" className="start-white start-section">
+        <div className="start-wrap start-two">
+          <img className="start-flyer" src={flyer.url} alt="The Resonabed DL flyer printed with a clinic's details" loading="lazy" />
+          <div><h2>Everything to start <em>offering it</em>.</h2><ul className="start-included">
+            {["Two tactile transducers and a 100W amplifier", "JBL headphones and 100 disposable covers", "The business app for bookings, check-ins and sessions", "Your own bookable clinic webpage", "100 DL flyers printed with your clinic's details"].map(item => <li key={item}>{item}</li>)}
+          </ul></div>
+        </div>
+      </section>
+      <section className="start-wrap start-section start-testimonial">
+        <blockquote>“It was quick and easy to fit and I was up and running using the app within a couple of hours… My clients just love it.”</blockquote>
+        <p>Clare L., Bowen and Reiki practitioner</p>
+      </section>
+      <section className="start-band start-section">
+        <div className="start-wrap"><h2>Choose how you start.</h2>
+          <div className="start-packages">
+            <PackageCard presentation="editorial" name="Basic" packageKey="essentials" pkg={pricing.packages.essentials} depositCents={pricing.depositCents} tagline="" features={[]} description="The kit for your own table. Runs on the phone, tablet or laptop you already use." />
+            <PackageCard presentation="editorial" name="Pro" packageKey="pro" pkg={pricing.packages.pro} depositCents={pricing.depositCents} tagline="" features={[]} highlighted description="Everything in Basic, plus a dedicated 10 inch tablet set up for sessions." />
+            <PackageCard presentation="editorial" name="Platinum" packageKey="platinum" pkg={pricing.packages.platinum} depositCents={pricing.depositCents} tagline="" features={[]} description="Everything in Pro, on a new therapy table fully fitted and tested before it ships." />
+          </div>
+          <p className="start-small start-package-note">Prices include GST. The $100 deposit holds your order for 30 days and is refundable. Pay the balance in full or over 10 months.</p>
+        </div>
+      </section>
+      <section id="demo" className="start-wrap start-two start-section">
+        <img className="start-demo-image" src={demo.url} alt="Client resting on a Resonabed table" loading="lazy" />
+        <div><h2>Lie on it <em>before you decide</em>.</h2><p className="start-intro">We come to you in Brisbane, the Gold Coast or the Sunshine Coast for a free demo. Anywhere else, we walk you through it online.</p>
+          <Button asChild className="start-button"><Link to="/book-a-demo" search={() => getUtm()}>Book a free demo</Link></Button>
+        </div>
+      </section>
+      <section className="start-wrap start-questions start-section">
+        <h2>Questions</h2>
+        <div className="start-faq">{QUESTIONS.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
+      </section>
+      <footer className="start-footer start-wrap">
+        <p>Resonabed is a wellbeing product. It is not a medical device and is not intended to diagnose, treat, cure or prevent any disease.</p>
+        <p>Resonabed, Scarborough QLD. <a href="mailto:info@resonabed.com">info@resonabed.com</a></p>
+      </footer>
     </main>
   );
 }

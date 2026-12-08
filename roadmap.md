@@ -1,5 +1,10 @@
 # Tasks
 
+## Practitioner landing page revision
+- [x] Replace /start with the supplied editorial design, copy and reference images
+- [x] Keep existing deposit checkout and booking page; test calculator and 375/768/1440 layouts
+- [x] Leave unpublished for review
+
 ## Dedicated booking address
 - [x] Add /book-a-demo with the existing Calendly form and update demo buttons
 - [x] Verify direct loading, booking form, desktop/mobile and attribution; leave unpublished
