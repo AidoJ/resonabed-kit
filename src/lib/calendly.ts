@@ -61,14 +61,20 @@ export function calendlyUrlWithUtm(base: string = CALENDLY_URL): string {
  * counts as a booked demo; opening the popup is tracked separately.
  */
 let bookingListenerAdded = false;
+export function subscribeToBookings() {
+  const listener = (e: MessageEvent) => {
+    if (e.origin !== "https://calendly.com") return;
+    const data = e.data as { event?: string } | null;
+    if (data?.event === "calendly.event_scheduled") track("Schedule");
+  };
+  window.addEventListener("message", listener);
+  return () => window.removeEventListener("message", listener);
+}
+
 function listenForBookings() {
   if (bookingListenerAdded) return;
   bookingListenerAdded = true;
-  window.addEventListener("message", (e: MessageEvent) => {
-    if (typeof e.origin !== "string" || !e.origin.endsWith("calendly.com")) return;
-    const data = e.data as { event?: string } | null;
-    if (data?.event === "calendly.event_scheduled") track("Schedule");
-  });
+  subscribeToBookings();
 }
 
 export function openCalendlyPopup() {

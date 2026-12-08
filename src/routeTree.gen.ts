@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AtHomeRouteImport } from './routes/at-home'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BookADemoRouteImport } from './routes/book-a-demo'
 import { Route as CarRouteImport } from './routes/car'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as FlyerRouteImport } from './routes/flyer'
@@ -106,6 +107,11 @@ const AtHomeRoute = AtHomeRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookADemoRoute = BookADemoRouteImport.update({
+  id: '/book-a-demo',
+  path: '/book-a-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CarRoute = CarRouteImport.update({
@@ -518,6 +524,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/at-home': typeof AtHomeRoute
   '/auth': typeof AuthRoute
+  '/book-a-demo': typeof BookADemoRoute
   '/car': typeof CarRoute
   '/demo': typeof DemoRoute
   '/flyer': typeof FlyerRoute
@@ -598,6 +605,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/at-home': typeof AtHomeRoute
   '/auth': typeof AuthRoute
+  '/book-a-demo': typeof BookADemoRoute
   '/car': typeof CarRoute
   '/demo': typeof DemoRoute
   '/flyer': typeof FlyerRoute
@@ -677,6 +685,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/at-home': typeof AtHomeRoute
   '/auth': typeof AuthRoute
+  '/book-a-demo': typeof BookADemoRoute
   '/car': typeof CarRoute
   '/demo': typeof DemoRoute
   '/flyer': typeof FlyerRoute
@@ -759,6 +768,7 @@ export interface FileRouteTypes {
     | '/'
     | '/at-home'
     | '/auth'
+    | '/book-a-demo'
     | '/car'
     | '/demo'
     | '/flyer'
@@ -839,6 +849,7 @@ export interface FileRouteTypes {
     | '/'
     | '/at-home'
     | '/auth'
+    | '/book-a-demo'
     | '/car'
     | '/demo'
     | '/flyer'
@@ -917,6 +928,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/at-home'
     | '/auth'
+    | '/book-a-demo'
     | '/car'
     | '/demo'
     | '/flyer'
@@ -999,6 +1011,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AtHomeRoute: typeof AtHomeRoute
   AuthRoute: typeof AuthRoute
+  BookADemoRoute: typeof BookADemoRoute
   CarRoute: typeof CarRoute
   DemoRoute: typeof DemoRoute
   FlyerRoute: typeof FlyerRoute
@@ -1055,6 +1068,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book-a-demo': {
+      id: '/book-a-demo'
+      path: '/book-a-demo'
+      fullPath: '/book-a-demo'
+      preLoaderRoute: typeof BookADemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/car': {
@@ -1726,6 +1746,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AtHomeRoute: AtHomeRoute,
   AuthRoute: AuthRoute,
+  BookADemoRoute: BookADemoRoute,
   CarRoute: CarRoute,
   DemoRoute: DemoRoute,
   FlyerRoute: FlyerRoute,

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -29,8 +29,7 @@ import { FITTING_TIME, packageKitList } from "@/lib/kit-contents";
 import { CARD_DESCRIPTIONS } from "@/lib/package-structured-data";
 import { WELLBEING_DISCLAIMER, faqByQuestion } from "@/lib/site-faq";
 import { useHeroOutOfView } from "@/hooks/use-hero-out-of-view";
-import { openCalendlyPopup } from "@/lib/calendly";
-import { track, validateUtmSearch } from "@/lib/funnel-track";
+import { getUtm, track, validateUtmSearch } from "@/lib/funnel-track";
 
 /**
  * Ad landing page for practitioners (Facebook, Instagram, flyers, the car QR
@@ -79,6 +78,7 @@ export const Route = createFileRoute("/start")({
 });
 
 function PractitionerLanding() {
+  const navigate = useNavigate();
   const fetchPricing = useServerFn(getKitPricing);
   const { pricing: serverPricing } = Route.useLoaderData();
   const { data: pricing } = useQuery({
@@ -113,12 +113,13 @@ function PractitionerLanding() {
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Button
-                type="button"
-                onClick={openCalendlyPopup}
+                asChild
                 className="h-12 rounded-full bg-white px-7 text-[15px] font-medium text-brand-indigo hover:bg-white/90"
               >
+                <Link to="/book-a-demo" search={() => getUtm()}>
                 Book a free demo
                 <ArrowRight className="ml-1.5 h-4 w-4" />
+              </Link>
               </Button>
               <a href="#packages">
                 <Button
@@ -284,13 +285,14 @@ function PractitionerLanding() {
             Gold Coast or the Sunshine Coast, or an online walkthrough of the equipment and app.
           </p>
           <Button
-            type="button"
-            onClick={openCalendlyPopup}
+            asChild
             className="mt-8 h-12 rounded-full bg-white px-8 text-[15px] font-medium text-brand-indigo hover:bg-white/90"
           >
+                <Link to="/book-a-demo" search={() => getUtm()}>
             Book a free demo
             <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
+          </Link>
+              </Button>
         </div>
       </section>
 
@@ -299,7 +301,7 @@ function PractitionerLanding() {
       </p>
       <LandingFooter />
       <div className="h-20 md:hidden" aria-hidden />
-      <StickyMobileAction show={out} label="Book a free demo" onClick={openCalendlyPopup} />
+      <StickyMobileAction show={out} label="Book a free demo" onClick={() => void navigate({ to: "/book-a-demo", search: getUtm() })} />
     </main>
   );
 }

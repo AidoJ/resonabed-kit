@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -26,8 +26,7 @@ import { getKitPricing } from "@/lib/pricing.functions";
 import { CARD_DESCRIPTIONS } from "@/lib/package-structured-data";
 import { WELLBEING_DISCLAIMER, faqByQuestion } from "@/lib/site-faq";
 import { useHeroOutOfView } from "@/hooks/use-hero-out-of-view";
-import { openCalendlyPopup } from "@/lib/calendly";
-import { track, validateUtmSearch } from "@/lib/funnel-track";
+import { getUtm, track, validateUtmSearch } from "@/lib/funnel-track";
 
 /**
  * Ad landing page for home buyers. The Home package arrives as a fully fitted
@@ -146,12 +145,13 @@ function HomeLanding() {
                 <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
               <Button
-                type="button"
-                onClick={openCalendlyPopup}
+                asChild
                 variant="outline"
                 className="h-12 rounded-full border-white/30 bg-transparent px-7 text-[15px] font-medium text-white hover:bg-white/10 hover:text-white"
               >
+                <Link to="/book-a-demo" search={() => getUtm()}>
                 Book a demo
+              </Link>
               </Button>
             </div>
             <p className="mt-5 max-w-xl text-sm text-white/65">
@@ -239,13 +239,13 @@ function HomeLanding() {
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Want to feel it before you buy?{" "}
-          <button
-            type="button"
-            onClick={openCalendlyPopup}
+          <Link
+            to="/book-a-demo"
+            search={() => getUtm()}
             className="font-medium text-brand-indigo underline underline-offset-4 hover:text-brand-violet-strong"
           >
             Book a demo
-          </button>
+          </Link>
         </p>
       </section>
 

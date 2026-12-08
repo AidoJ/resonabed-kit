@@ -111,6 +111,7 @@ const TRACKED_PATHS = new Set([
   "/",
   "/start",
   "/at-home",
+  "/book-a-demo",
   "/vibroacoustic-sound-bed",
   "/vibroacoustic-therapy-bed",
   "/research",

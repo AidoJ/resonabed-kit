@@ -28,7 +28,7 @@ import {
 } from "@/lib/testimonials";
 import { ORDER_DEPOSIT_CENTS, PACKAGES } from "@/lib/packages";
 import { PackageCard } from "@/components/package-card";
-import { openCalendlyPopup } from "@/lib/calendly";
+import { getUtm } from "@/lib/funnel-track";
 import { FAQ_ITEMS } from "@/lib/site-faq";
 import { getKitPricing } from "@/lib/pricing.functions";
 import { HomeOrderPanel } from "@/components/home-order-panel";
@@ -255,11 +255,12 @@ function LandingPage() {
               )}
 
               <Button
-                type="button"
-                onClick={openCalendlyPopup}
+                asChild
                 className="hidden h-10 rounded-full bg-white px-5 text-sm font-medium text-brand-indigo hover:bg-white/90 lg:inline-flex"
               >
+                <Link to="/book-a-demo" search={() => getUtm()}>
                 Book a demo
+              </Link>
               </Button>
 
               <Link to={loginHref} className="hidden sm:block">
@@ -341,12 +342,13 @@ function LandingPage() {
                 </Button>
               </a>
               <Button
-                type="button"
-                onClick={openCalendlyPopup}
+                asChild
                 variant="outline"
                 className="h-12 rounded-full border-white/30 bg-transparent px-7 text-[15px] font-medium text-white hover:bg-white/10 hover:text-white"
               >
+                <Link to="/book-a-demo" search={() => getUtm()}>
                 Book a free demo
+              </Link>
               </Button>
             </div>
             <p className="mt-5 max-w-xl text-sm text-white/65">
@@ -378,9 +380,11 @@ function LandingPage() {
 
       {showMobileDemo ? (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 backdrop-blur md:hidden">
-          <Button type="button" onClick={openCalendlyPopup} className="h-12 w-full rounded-full">
+          <Button  asChild className="h-12 w-full rounded-full">
+                <Link to="/book-a-demo" search={() => getUtm()}>
             Book a free demo
-          </Button>
+          </Link>
+              </Button>
         </div>
       ) : null}
 
@@ -848,12 +852,14 @@ function LandingPage() {
               Choose a time that works for you. Tap the button and pick a slot.
             </p>
             <Button
-              onClick={openCalendlyPopup}
+              asChild
               className="h-12 rounded-full bg-brand-violet px-8 text-[15px] font-medium text-white hover:bg-brand-violet-strong"
             >
+                <Link to="/book-a-demo" search={() => getUtm()}>
               Book a free demo
               <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
+            </Link>
+              </Button>
           </div>
         </div>
       </section>
@@ -907,13 +913,14 @@ function LandingPage() {
               </Button>
             </a>
             <Button
-              type="button"
-              onClick={openCalendlyPopup}
+              asChild
               variant="outline"
               className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
             >
+                <Link to="/book-a-demo" search={() => getUtm()}>
               Book a free demo
-            </Button>
+            </Link>
+              </Button>
           </div>
         </div>
       </section>

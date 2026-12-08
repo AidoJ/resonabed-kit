@@ -1,5 +1,9 @@
 # Tasks
 
+## Dedicated booking address
+- [x] Add /book-a-demo with the existing Calendly form and update demo buttons
+- [x] Verify direct loading, booking form, desktop/mobile and attribution; leave unpublished
+
 ## Revised DL flyer editor
 - [x] Build the approved six-panel colour editor and live flyer preview in Marketing
 - [x] Restrict client editing to logo upload, phone number and panel colours; lock all content and layout

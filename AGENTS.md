@@ -50,6 +50,8 @@
 
 ## Ad landing pages and tracking
 
+- Demo booking buttons link to /book-a-demo, which embeds the existing shared Calendly URL and retains UTM attribution; only Calendly's confirmed booking message records Schedule.
+
 - /start (practitioners) and /at-home (home buyers) are ad landing pages: no site navigation, `noindex`, out of the sitemap. /at-home is not under /home because robots.txt blocks /home (the home-user app).
 - /car is the short link printed as the car-wrap QR code; it redirects to /start with car UTM tags. Never remove it.
 - PackageCard (src/components/package-card.tsx) is the one business reserve flow, shared by the homepage and /start. The homepage FAQ lives in src/lib/site-faq.ts; landing pages pick questions with faqByQuestion so wording never drifts.
