@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { loadStripe, type Stripe } from "@stripe/stripe-js";
+import type { Stripe } from "@stripe/stripe-js";
+// The "pure" entry only fetches Stripe.js when loadStripe() is called, not on import.
+import { loadStripe } from "@stripe/stripe-js/pure";
 import {
   EmbeddedCheckoutProvider,
   EmbeddedCheckout,
@@ -9,6 +11,16 @@ import { getStripePublishableKey } from "@/lib/checkout.functions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 let stripePromiseCache: Promise<Stripe | null> | null = null;
+
+/** Starts loading Stripe.js once; later calls reuse the same load. */
+export function warmStripe(getKey: () => Promise<{ publishableKey: string }>) {
+  if (!stripePromiseCache) {
+    stripePromiseCache = getKey().then(({ publishableKey }) => loadStripe(publishableKey));
+    // A failed load must not stick: the next attempt starts again.
+    stripePromiseCache.catch(() => { stripePromiseCache = null; });
+  }
+  return stripePromiseCache;
+}
 
 export function EmbeddedCheckoutDialog({
   clientSecret,
@@ -26,10 +38,7 @@ export function EmbeddedCheckoutDialog({
 
   useEffect(() => {
     if (!clientSecret) return;
-    if (!stripePromiseCache) {
-      stripePromiseCache = getKey().then(({ publishableKey }) => loadStripe(publishableKey));
-    }
-    setStripePromise(stripePromiseCache);
+    setStripePromise(warmStripe(getKey));
   }, [clientSecret, getKey]);
 
   const open = !!clientSecret;

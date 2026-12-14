@@ -58,3 +58,5 @@
 - Funnel tracking (src/lib/funnel-track.ts) is a no-op until VITE_META_PIXEL_ID is set. The pixel only loads on the public pages in its allow-list, never on the app, clinic pages or token links (order/offer URLs), and in-app navigation auto-tracking is disabled. A booked demo is tracked only from Calendly's confirmation message, not from opening the popup.
 
 - /start uses scoped editorial tokens and the editorial presentation of PackageCard; its calculator rules live in the pure tested practitioner-earnings module so checkout remains shared and other pages retain their theme.
+
+- /start performance: its images are WebP with explicit width/height, Figtree and Fraunces are self-hosted via @font-face in src/styles.css (no blocking font stylesheet; the site-wide Inter stylesheet is skipped in the root head for /start and added after paint), and Stripe is loaded only from the "pure" entry when a reservation starts (PackageCard lazy-loads the checkout dialog), so nothing payment-related loads on page open.

@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { createKitCheckoutSession, requestKitEftInvoice } from "@/lib/checkout.functions";
-import { EmbeddedCheckoutDialog } from "@/components/embedded-checkout-dialog";
+import { createKitCheckoutSession, getStripePublishableKey, requestKitEftInvoice } from "@/lib/checkout.functions";
 import { PromoStepDialog } from "@/components/promo-step-dialog";
 import {
   PaymentMethodStepDialog,
@@ -24,6 +23,12 @@ import {
 } from "@/components/buyer-type-step-dialog";
 import { money, planTotalCents, type PackageDef } from "@/lib/packages";
 import { track } from "@/lib/funnel-track";
+
+// Stripe's checkout code is fetched only once a buyer starts a reservation.
+const loadCheckoutDialog = () => import("@/components/embedded-checkout-dialog");
+const EmbeddedCheckoutDialog = lazy(() =>
+  loadCheckoutDialog().then((m) => ({ default: m.EmbeddedCheckoutDialog })),
+);
 
 export type BusinessPackageKey = "essentials" | "pro" | "platinum";
 
@@ -52,6 +57,8 @@ export function PackageCard({
 }) {
   const startCheckout = useServerFn(createKitCheckoutSession);
   const requestInvoice = useServerFn(requestKitEftInvoice);
+  const getStripeKey = useServerFn(getStripePublishableKey);
+  const [checkoutWanted, setCheckoutWanted] = useState(false);
   const [loading, setLoading] = useState<null | "full" | "installments">(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [shippingOpen, setShippingOpen] = useState(false);
@@ -120,6 +127,8 @@ export function PackageCard({
   };
 
   const handleOrder = (which: "full" | "installments") => {
+    setCheckoutWanted(true);
+    void loadCheckoutDialog().then((m) => m.warmStripe(getStripeKey)).catch(() => {});
     track("InitiateCheckout", {
       content_name: name,
       content_ids: [packageKey],
@@ -328,15 +337,19 @@ export function PackageCard({
       </div>
 
       </>}
-      <EmbeddedCheckoutDialog
-        clientSecret={clientSecret}
-        onClose={() => {
-          setClientSecret(null);
-          setCheckoutNote(null);
-        }}
-        subtitle={checkoutNote}
-        title={`${name}, order deposit`}
-      />
+      {checkoutWanted || clientSecret ? (
+        <Suspense fallback={null}>
+          <EmbeddedCheckoutDialog
+            clientSecret={clientSecret}
+            onClose={() => {
+              setClientSecret(null);
+              setCheckoutNote(null);
+            }}
+            subtitle={checkoutNote}
+            title={`${name}, order deposit`}
+          />
+        </Suspense>
+      ) : null}
       <BuyerTypeStepDialog
         open={buyerOpen}
         onOpenChange={setBuyerOpen}

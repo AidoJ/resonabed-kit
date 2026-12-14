@@ -8,9 +8,16 @@ import { getUtm, track, validateUtmSearch } from "@/lib/funnel-track";
 import { absoluteUrl } from "@/lib/seo";
 import { adjustEarningsValue, earningsResult, PRICE_LIMITS, SESSION_LIMITS } from "@/lib/practitioner-earnings";
 import logo from "@/assets/resonabed-logo.svg.asset.json";
-import hero from "@/assets/practitioner-resting.jpg.asset.json";
+import hero from "@/assets/practitioner-resting.webp.asset.json";
 import demo from "@/assets/practitioner-demo.jpg.asset.json";
-import flyer from "@/assets/practitioner-flyers.png.asset.json";
+import flyer from "@/assets/practitioner-flyers.webp.asset.json";
+import figtreeFont from "@/assets/fonts/figtree-latin.woff2.asset.json";
+import frauncesFont from "@/assets/fonts/fraunces-soft-latin.woff2.asset.json";
+import frauncesItalicFont from "@/assets/fonts/fraunces-soft-italic-latin.woff2.asset.json";
+
+// The typeface the rest of the site uses. /start only needs it inside the checkout dialogs,
+// so it is added after the page has painted instead of blocking it (see __root.tsx).
+const INTER_STYLESHEET = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap";
 
 const TITLE = "Resonabed for practitioners | Vibroacoustic therapy for your practice";
 const DESCRIPTION = "Add vibroacoustic therapy to the treatment table you already own. Kit, session app and marketing in one package. Free demos in Brisbane, Gold Coast and Sunshine Coast.";
@@ -38,8 +45,11 @@ export const Route = createFileRoute("/start")({
     ],
     links: [
       { rel: "canonical", href: absoluteUrl("/start") },
-      { rel: "preload", as: "image", href: hero.url },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT@0,144,300,100;1,144,300,100&display=swap" },
+      { rel: "preload", as: "image", href: hero.url, fetchPriority: "high" },
+      // Figtree and Fraunces are self-hosted (@font-face in styles.css), so no blocking font stylesheet.
+      ...[figtreeFont, frauncesFont, frauncesItalicFont].map((font) => ({
+        rel: "preload", as: "font", type: "font/woff2", href: font.url, crossOrigin: "anonymous" as const,
+      })),
     ],
   }),
   component: PractitionerLanding,
@@ -51,6 +61,13 @@ function PractitionerLanding() {
   const [price, setPrice] = useState(PRICE_LIMITS.initial);
   const result = earningsResult(sessions, price);
   useEffect(() => { track("ViewContent", { content_name: "Practitioner landing page" }); }, []);
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = INTER_STYLESHEET;
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, []);
   return (
     <main className="start-editorial" onClick={(event) => {
       if (!(event.target instanceof Element)) return;
@@ -64,7 +81,7 @@ function PractitionerLanding() {
       window.history.replaceState(null, "", href);
     }}>
       <header className="start-wrap start-nav">
-        <Link to="/" aria-label="Resonabed home"><img src={logo.url} alt="Resonabed" className="start-logo" /></Link>
+        <Link to="/" aria-label="Resonabed home"><img src={logo.url} alt="Resonabed" className="start-logo" width={61} height={46} /></Link>
         <nav aria-label="Page navigation">
           <a className="start-nav-link" href="#how">How it works</a>
           <a className="start-nav-link" href="#included">What's included</a>
@@ -80,7 +97,7 @@ function PractitionerLanding() {
           <p className="start-small start-hero-note">Fits your table in 1 to 3 hours. Packages from $1,399.</p>
         </div>
         <figure className="start-hero-image">
-          <img src={hero.url} alt="Client resting on a Resonabed table with headphones on" fetchPriority="high" />
+          <img src={hero.url} alt="Client resting on a Resonabed table with headphones on" fetchPriority="high" width={1200} height={679} />
           <figcaption>A new service for your treatment room.</figcaption>
         </figure>
       </section>
@@ -112,7 +129,7 @@ function PractitionerLanding() {
       </section>
       <section id="included" className="start-white start-section">
         <div className="start-wrap start-two">
-          <img className="start-flyer" src={flyer.url} alt="The Resonabed DL flyer printed with a clinic's details" loading="lazy" />
+          <img className="start-flyer" src={flyer.url} alt="The Resonabed DL flyer printed with a clinic's details" loading="lazy" width={1300} height={1178} />
           <div><h2>Everything to start <em>offering it</em>.</h2><ul className="start-included">
             {["Two tactile transducers and a 100W amplifier", "JBL headphones and 100 disposable covers", "The business app for bookings, check-ins and sessions", "Your own bookable clinic webpage", "100 DL flyers printed with your clinic's details"].map(item => <li key={item}>{item}</li>)}
           </ul></div>
