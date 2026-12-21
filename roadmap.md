@@ -117,3 +117,5 @@
 - [x] Order link before the deposit shows "Awaiting your $100 deposit" with invoice and bank details
 - [x] Admin warning when a buyer has unsubscribed from emails
 - [x] Tested end to end with temporary Home and clinic orders, cleaned up, numbering reset
+
+- [ ] Leads page campaign reporting (Source column, Campaign filter, summary tiles) and Lead event on /demo: advice given, waiting on owner answers before building
