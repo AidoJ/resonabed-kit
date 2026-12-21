@@ -52,11 +52,11 @@
 
 - Demo booking buttons link to /book-a-demo, which embeds the existing shared Calendly URL and retains UTM attribution; only Calendly's confirmed booking message records Schedule.
 
-- /start (practitioners) and /at-home (home buyers) are ad landing pages: no site navigation, `noindex`, out of the sitemap. /at-home is not under /home because robots.txt blocks /home (the home-user app).
+- /start (practitioners) and /at-home (home buyers) are ad landing pages: no site navigation, `noindex`, out of the sitemap. /at-home avoids /home, which robots.txt blocks.
 - /car is the short link printed as the car-wrap QR code; it redirects to /start with car UTM tags. Never remove it.
-- PackageCard (src/components/package-card.tsx) is the one business reserve flow, shared by the homepage and /start. The homepage FAQ lives in src/lib/site-faq.ts; landing pages pick questions with faqByQuestion so wording never drifts.
-- Funnel tracking (src/lib/funnel-track.ts) is a no-op until VITE_META_PIXEL_ID is set. The pixel only loads on the public pages in its allow-list, never on the app, clinic pages or token links (order/offer URLs), and in-app navigation auto-tracking is disabled. A booked demo is tracked only from Calendly's confirmation message, not from opening the popup.
+- PackageCard is the one business reserve flow (homepage and /start). The homepage FAQ lives in src/lib/site-faq.ts; landing pages pick questions with faqByQuestion.
+- Funnel tracking (src/lib/funnel-track.ts) is a no-op until VITE_META_PIXEL_ID is set. The pixel loads only on its allow-listed public pages, never on the app, clinic pages or token links; in-app navigation auto-tracking is off.
 
-- /start uses scoped editorial tokens and the editorial presentation of PackageCard; its calculator rules live in the pure tested practitioner-earnings module so checkout remains shared and other pages retain their theme.
+- /start has its own scoped palette (.start-editorial) and the editorial PackageCard; calculator rules live in the tested practitioner-earnings module; checkout stays shared.
 
 - /start performance: WebP images with width/height; Figtree/Fraunces self-hosted via @font-face in src/styles.css (root head skips the Inter stylesheet on /start; the page adds it after paint); Stripe loads only when a reservation starts (pure entry, lazy checkout dialog).

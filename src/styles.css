@@ -100,7 +100,7 @@
   --popover: #ffffff;
   --popover-foreground: #100a2e;
 
-  --primary: #884bc7;
+  --primary: #702abb;
   --primary-foreground: #ffffff;
 
   --secondary: #ede4f6;
@@ -121,8 +121,8 @@
   --warning-foreground: #ffffff;
 
   --border: #ece7f2;
-  --input: #ece7f2;
-  --ring: #884bc7;
+  --input: #8a79a8;
+  --ring: #702abb;
 
   --chart-1: #884bc7;
   --chart-2: #26106c;
