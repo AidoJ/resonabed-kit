@@ -50,6 +50,7 @@ import {
   type LeadRow,
   type LeadStage,
 } from "@/lib/crm.functions";
+import { campaignOptions, summariseSources } from "@/lib/crm-reporting";
 
 export const Route = createFileRoute("/_authenticated/crm")({
   staticData: { sitemap: false },
@@ -101,8 +102,10 @@ function CrmPage() {
   const [stageFilter, setStageFilter] = useState<LeadStage | "all" | "due">("all");
   const [unassignedOnly, setUnassignedOnly] = useState(false);
   const [search, setSearch] = useState("");
+  const [campaignFilter, setCampaignFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  const campaigns = useMemo(() => campaignOptions(data?.rows ?? []), [data]);
   const filtered = useMemo(() => {
     const rows = data?.rows ?? [];
     const today = data?.today ?? "";
@@ -116,13 +119,18 @@ function CrmPage() {
         return false;
       }
       if (unassignedOnly && r.ownerId) return false;
+      if (campaignFilter === "none" && r.utmCampaign) return false;
+      if (campaignFilter.startsWith("campaign:") && r.utmCampaign !== campaignFilter.slice(9)) {
+        return false;
+      }
       if (term) {
         const hay = `${r.name} ${r.practice} ${r.email}`.toLowerCase();
         if (!hay.includes(term)) return false;
       }
       return true;
     });
-  }, [data, stageFilter, unassignedOnly, search]);
+  }, [data, stageFilter, unassignedOnly, search, campaignFilter]);
+  const sourceSummary = useMemo(() => summariseSources(filtered), [filtered]);
 
   if (ctxLoading || !isSuperAdmin || isLoading)
     return <p className="text-sm text-muted-foreground">Loading enquiries…</p>;
@@ -166,6 +174,38 @@ function CrmPage() {
         </div>
       </div>
 
+      <div className="flex items-center gap-3">
+        <Label htmlFor="campaign-filter">Campaign</Label>
+        <Select value={campaignFilter} onValueChange={setCampaignFilter}>
+          <SelectTrigger id="campaign-filter" className="w-full sm:w-64">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All campaigns</SelectItem>
+            <SelectItem value="none">No campaign</SelectItem>
+            {campaigns.map((campaign) => (
+              <SelectItem key={campaign} value={`campaign:${campaign}`}>
+                {campaign}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {sourceSummary.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label="Source summary">
+          {sourceSummary.map((summary) => (
+            <Card key={summary.key}>
+              <CardContent className="p-4">
+                <p className="truncate text-sm font-medium" title={summary.label}>{summary.label}</p>
+                <p className="mt-1 text-lg font-semibold">{summary.leads} {summary.leads === 1 ? "lead" : "leads"}</p>
+                <p className="text-xs text-muted-foreground">{summary.reachedDemo} reached demo</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : null}
+
       <div className="overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>
@@ -173,6 +213,7 @@ function CrmPage() {
               <TableHead>Name</TableHead>
               <TableHead>Practice</TableHead>
               <TableHead>Suburb</TableHead>
+              <TableHead>Source</TableHead>
               <TableHead>Stage</TableHead>
               <TableHead>Owner</TableHead>
               <TableHead>Next follow-up</TableHead>
@@ -182,7 +223,7 @@ function CrmPage() {
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-sm text-muted-foreground">
+                <TableCell colSpan={8} className="text-sm text-muted-foreground">
                   No enquiries match this view.
                 </TableCell>
               </TableRow>
@@ -196,6 +237,12 @@ function CrmPage() {
                   <TableCell className="font-medium">{r.name}</TableCell>
                   <TableCell>{r.practice}</TableCell>
                   <TableCell>{r.suburb}</TableCell>
+                  <TableCell>
+                    <span>{r.utmSource ?? "—"}</span>
+                    {r.utmCampaign ? (
+                      <p className="mt-0.5 text-xs text-muted-foreground">{r.utmCampaign}</p>
+                    ) : null}
+                  </TableCell>
                   <TableCell>
                     <StageBadge stage={r.stage} />
                   </TableCell>

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normaliseUtm } from "@/lib/crm-reporting";
 
 export const LEAD_STAGES = ["new", "contacted", "demo_booked", "won", "lost"] as const;
 export type LeadStage = (typeof LEAD_STAGES)[number];
@@ -22,11 +23,15 @@ export interface LeadRow {
   suburb: string;
   phone: string | null;
   stage: LeadStage;
+  reachedDemo: boolean;
   ownerId: string | null;
   ownerName: string | null;
   nextFollowUpOn: string | null;
   lostReason: string | null;
   utm: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
   createdAt: string;
 }
 
@@ -50,7 +55,10 @@ async function assertSuperAdmin(supabase: any, userId: string) {
   if (!isSuper) throw new Error("Forbidden");
 }
 
-function mapRow(r: any, ownerNames: Map<string, string>): LeadRow {
+function mapRow(r: any, ownerNames: Map<string, string>, hasDemoEvent = false): LeadRow {
+  const utmSource = normaliseUtm(r.utm_source);
+  const utmMedium = normaliseUtm(r.utm_medium);
+  const utmCampaign = normaliseUtm(r.utm_campaign);
   const attribution = [r.utm_source, r.utm_medium, r.utm_campaign, r.utm_content]
     .filter(Boolean)
     .join(" / ");
@@ -63,11 +71,15 @@ function mapRow(r: any, ownerNames: Map<string, string>): LeadRow {
     suburb: r.suburb,
     phone: r.phone,
     stage: (r.stage ?? "new") as LeadStage,
+    reachedDemo: hasDemoEvent || r.stage === "demo_booked" || r.stage === "won",
     ownerId: r.owner_id,
     ownerName: r.owner_id ? (ownerNames.get(r.owner_id) ?? null) : null,
     nextFollowUpOn: r.next_follow_up_on,
     lostReason: r.lost_reason,
     utm: attribution || null,
+    utmSource,
+    utmMedium,
+    utmCampaign,
     createdAt: r.created_at,
   };
 }
@@ -105,9 +117,24 @@ export const listDemoLeads = createServerFn({ method: "GET" })
     ]);
     if (error) throw new Error(error.message);
 
+    const leadRows = rows ?? [];
+    const leadIds = leadRows.map((r: any) => r.id as string);
+    const { data: demoEvents, error: demoEventsError } = leadIds.length > 0
+      ? await supabase
+          .from("demo_enquiry_events")
+          .select("enquiry_id")
+          .eq("type", "stage_change")
+          .eq("to_stage", "demo_booked")
+          .in("enquiry_id", leadIds)
+      : { data: [], error: null };
+    if (demoEventsError) throw new Error(demoEventsError.message);
+    const demoReachedIds = new Set(
+      (demoEvents ?? []).map((event: any) => event.enquiry_id as string),
+    );
+
     const ownerNames = new Map(owners.map((o) => [o.id, o.name]));
     return {
-      rows: (rows ?? []).map((r: any) => mapRow(r, ownerNames)),
+      rows: leadRows.map((r: any) => mapRow(r, ownerNames, demoReachedIds.has(r.id))),
       owners,
       today: new Date().toISOString().slice(0, 10),
     };
@@ -139,8 +166,11 @@ export const getDemoLead = createServerFn({ method: "GET" })
       .eq("enquiry_id", data.id)
       .order("created_at", { ascending: false });
 
+    const hasDemoEvent = (events ?? []).some(
+      (event: any) => event.type === "stage_change" && event.to_stage === "demo_booked",
+    );
     return {
-      lead: mapRow(row, ownerNames),
+      lead: mapRow(row, ownerNames, hasDemoEvent),
       owners,
       events: (events ?? []).map(
         (e: any): LeadEvent => ({

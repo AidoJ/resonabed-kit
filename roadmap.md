@@ -6,7 +6,7 @@
 - [x] Leave unpublished for review
 
 ## Dedicated booking address
-- [x] Add /book-a-demo with the existing Calendly form and update demo buttons
+- [x] Add /book-a-demo with the existing Calendly form as a standalone booking page
 - [x] Verify direct loading, booking form, desktop/mobile and attribution; leave unpublished
 
 ## Revised DL flyer editor
@@ -118,4 +118,10 @@
 - [x] Admin warning when a buyer has unsubscribed from emails
 - [x] Tested end to end with temporary Home and clinic orders, cleaned up, numbering reset
 
-- [ ] Leads page campaign reporting (Source column, Campaign filter, summary tiles) and Lead event on /demo: advice given, waiting on owner answers before building
+## Demo enquiry campaign reporting
+- [x] Point public demo buttons to /demo; keep /book-a-demo available as a standalone Calendly page
+- [x] Add Source column, Campaign filter and source summary tiles to the super-admin CRM
+- [x] Count reached demo from stage history or current Demo booked/Won stage, so a later Lost does not remove it
+- [x] Fire Lead after a successful /demo enquiry and use stored UTM tags with URL fallback
+- [x] Test with two temporary enquiries, including filters and stage history; remove the test records
+- [ ] Publish after owner review

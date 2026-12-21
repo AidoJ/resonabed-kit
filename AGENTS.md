@@ -50,7 +50,7 @@
 
 ## Ad landing pages and tracking
 
-- Demo booking buttons link to /book-a-demo, which embeds the existing shared Calendly URL and retains UTM attribution; only Calendly's confirmed booking message records Schedule.
+- Demo buttons link to /demo and retain UTM attribution; /book-a-demo remains the standalone Calendly page, and only Calendly's confirmed booking message records Schedule.
 
 - /start (practitioners) and /at-home (home buyers) are ad landing pages: no site navigation, `noindex`, out of the sitemap. /at-home avoids /home, which robots.txt blocks.
 - /car is the short link printed as the car-wrap QR code; it redirects to /start with car UTM tags. Never remove it.

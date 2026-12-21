@@ -10,6 +10,7 @@ import logo from "@/assets/resonabed-logo-signature.png.asset.json";
 import { getDemoCaptcha, submitDemoEnquiry } from "@/lib/demo-enquiries.functions";
 import "./demo.css";
 import { SITE_URL, breadcrumbJsonLd, jsonLdScript } from "@/lib/seo";
+import { getUtm, track, validateUtmSearch } from "@/lib/funnel-track";
 
 const DESCRIPTION = "Add Vibro Acoustic Therapy to your clinic or home practice. Simple setup, booking system and marketing materials in one package. Request a free demo.";
 
@@ -24,6 +25,7 @@ const FAQS = [
 
 export const Route = createFileRoute("/demo")({
   staticData: { sitemap: true },
+  validateSearch: validateUtmSearch,
   head: () => ({
     meta: [
       { title: "ResonaBed | Add a second therapy to your practice" },
@@ -126,6 +128,7 @@ function DemoForm() {
     if (!submissionId.current) submissionId.current = crypto.randomUUID();
     const form = new FormData(event.currentTarget);
     const params = new URLSearchParams(window.location.search);
+    const storedUtm = getUtm();
     try {
       const result = await submitEnquiry({ data: {
         id: submissionId.current,
@@ -137,14 +140,15 @@ function DemoForm() {
         website: String(form.get("website") ?? ""),
         captchaToken: captcha.token,
         captchaAnswer: String(form.get("captchaAnswer") ?? ""),
-        source: params.get("utm_source") ?? "",
-        medium: params.get("utm_medium") ?? "",
-        campaign: params.get("utm_campaign") ?? "",
-        content: params.get("utm_content") ?? "",
+        source: storedUtm.utm_source ?? params.get("utm_source") ?? "",
+        medium: storedUtm.utm_medium ?? params.get("utm_medium") ?? "",
+        campaign: storedUtm.utm_campaign ?? params.get("utm_campaign") ?? "",
+        content: storedUtm.utm_content ?? params.get("utm_content") ?? "",
       } });
       setReference(result.reference);
       setStatus("success");
       window.dispatchEvent(new CustomEvent("resonabed:demo-requested", { detail: { reference: result.reference } }));
+      track("Lead", { content_name: "demo_enquiry" });
       window.setTimeout(() => successRef.current?.focus(), 0);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Your enquiry could not be sent. Please try again.");

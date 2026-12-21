@@ -149,7 +149,7 @@ function HomeLanding() {
                 variant="outline"
                 className="h-12 rounded-full border-white/30 bg-transparent px-7 text-[15px] font-medium text-white hover:bg-white/10 hover:text-white"
               >
-                <Link to="/book-a-demo" search={() => getUtm()}>
+                <Link to="/demo" search={() => getUtm()}>
                 Book a demo
               </Link>
               </Button>
@@ -240,7 +240,7 @@ function HomeLanding() {
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Want to feel it before you buy?{" "}
           <Link
-            to="/book-a-demo"
+            to="/demo"
             search={() => getUtm()}
             className="font-medium text-brand-indigo underline underline-offset-4 hover:text-brand-violet-strong"
           >
