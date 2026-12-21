@@ -83,6 +83,7 @@ import { Route as OrderBalanceTokenRouteImport } from './routes/order.balance.$t
 import { Route as OrderCardTokenRouteImport } from './routes/order.card.$token'
 import { Route as AuthenticatedSessionsIdIndexRouteImport } from './routes/_authenticated/sessions.$id.index'
 import { Route as AuthenticatedSessionsIdPlayRouteImport } from './routes/_authenticated/sessions.$id.play'
+import { Route as ApiPublicHooksCalendlyRouteImport } from './routes/api/public/hooks/calendly'
 import { Route as ApiPublicHooksOfferTickRouteImport } from './routes/api/public/hooks/offer-tick'
 import { Route as ApiPublicHooksOrderTickRouteImport } from './routes/api/public/hooks/order-tick'
 import { Route as ApiPublicHooksStripeRouteImport } from './routes/api/public/hooks/stripe'
@@ -488,6 +489,11 @@ const AuthenticatedSessionsIdPlayRoute =
     path: '/$id/play',
     getParentRoute: () => AuthenticatedSessionsRoute,
   } as any)
+const ApiPublicHooksCalendlyRoute = ApiPublicHooksCalendlyRouteImport.update({
+  id: '/api/public/hooks/calendly',
+  path: '/api/public/hooks/calendly',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksOfferTickRoute = ApiPublicHooksOfferTickRouteImport.update({
   id: '/api/public/hooks/offer-tick',
   path: '/api/public/hooks/offer-tick',
@@ -593,6 +599,7 @@ export interface FileRoutesByFullPath {
   '/bookings/': typeof AuthenticatedBookingsIndexRoute
   '/sessions/': typeof AuthenticatedSessionsIndexRoute
   '/sessions/$id/play': typeof AuthenticatedSessionsIdPlayRoute
+  '/api/public/hooks/calendly': typeof ApiPublicHooksCalendlyRoute
   '/api/public/hooks/offer-tick': typeof ApiPublicHooksOfferTickRoute
   '/api/public/hooks/order-tick': typeof ApiPublicHooksOrderTickRoute
   '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
@@ -671,6 +678,7 @@ export interface FileRoutesByTo {
   '/bookings': typeof AuthenticatedBookingsIndexRoute
   '/sessions': typeof AuthenticatedSessionsIndexRoute
   '/sessions/$id/play': typeof AuthenticatedSessionsIdPlayRoute
+  '/api/public/hooks/calendly': typeof ApiPublicHooksCalendlyRoute
   '/api/public/hooks/offer-tick': typeof ApiPublicHooksOfferTickRoute
   '/api/public/hooks/order-tick': typeof ApiPublicHooksOrderTickRoute
   '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
@@ -754,6 +762,7 @@ export interface FileRoutesById {
   '/_authenticated/bookings/': typeof AuthenticatedBookingsIndexRoute
   '/_authenticated/sessions/': typeof AuthenticatedSessionsIndexRoute
   '/_authenticated/sessions/$id/play': typeof AuthenticatedSessionsIdPlayRoute
+  '/api/public/hooks/calendly': typeof ApiPublicHooksCalendlyRoute
   '/api/public/hooks/offer-tick': typeof ApiPublicHooksOfferTickRoute
   '/api/public/hooks/order-tick': typeof ApiPublicHooksOrderTickRoute
   '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
@@ -837,6 +846,7 @@ export interface FileRouteTypes {
     | '/bookings/'
     | '/sessions/'
     | '/sessions/$id/play'
+    | '/api/public/hooks/calendly'
     | '/api/public/hooks/offer-tick'
     | '/api/public/hooks/order-tick'
     | '/api/public/hooks/stripe'
@@ -915,6 +925,7 @@ export interface FileRouteTypes {
     | '/bookings'
     | '/sessions'
     | '/sessions/$id/play'
+    | '/api/public/hooks/calendly'
     | '/api/public/hooks/offer-tick'
     | '/api/public/hooks/order-tick'
     | '/api/public/hooks/stripe'
@@ -997,6 +1008,7 @@ export interface FileRouteTypes {
     | '/_authenticated/bookings/'
     | '/_authenticated/sessions/'
     | '/_authenticated/sessions/$id/play'
+    | '/api/public/hooks/calendly'
     | '/api/public/hooks/offer-tick'
     | '/api/public/hooks/order-tick'
     | '/api/public/hooks/stripe'
@@ -1032,6 +1044,7 @@ export interface RootRouteChildren {
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   OrderBalanceTokenRoute: typeof OrderBalanceTokenRoute
   OrderCardTokenRoute: typeof OrderCardTokenRoute
+  ApiPublicHooksCalendlyRoute: typeof ApiPublicHooksCalendlyRoute
   ApiPublicHooksOfferTickRoute: typeof ApiPublicHooksOfferTickRoute
   ApiPublicHooksOrderTickRoute: typeof ApiPublicHooksOrderTickRoute
   ApiPublicHooksStripeRoute: typeof ApiPublicHooksStripeRoute
@@ -1560,6 +1573,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSessionsIdPlayRouteImport
       parentRoute: typeof AuthenticatedSessionsRoute
     }
+    '/api/public/hooks/calendly': {
+      id: '/api/public/hooks/calendly'
+      path: '/api/public/hooks/calendly'
+      fullPath: '/api/public/hooks/calendly'
+      preLoaderRoute: typeof ApiPublicHooksCalendlyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/offer-tick': {
       id: '/api/public/hooks/offer-tick'
       path: '/api/public/hooks/offer-tick'
@@ -1767,6 +1787,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   OrderBalanceTokenRoute: OrderBalanceTokenRoute,
   OrderCardTokenRoute: OrderCardTokenRoute,
+  ApiPublicHooksCalendlyRoute: ApiPublicHooksCalendlyRoute,
   ApiPublicHooksOfferTickRoute: ApiPublicHooksOfferTickRoute,
   ApiPublicHooksOrderTickRoute: ApiPublicHooksOrderTickRoute,
   ApiPublicHooksStripeRoute: ApiPublicHooksStripeRoute,

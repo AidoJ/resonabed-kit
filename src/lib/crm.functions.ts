@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { normaliseUtm } from "@/lib/crm-reporting";
+import { cleanUtm, LEAD_ROW_CAP } from "@/lib/crm-reporting";
 
 export const LEAD_STAGES = ["new", "contacted", "demo_booked", "won", "lost"] as const;
 export type LeadStage = (typeof LEAD_STAGES)[number];
@@ -56,10 +56,11 @@ async function assertSuperAdmin(supabase: any, userId: string) {
 }
 
 function mapRow(r: any, ownerNames: Map<string, string>, hasDemoEvent = false): LeadRow {
-  const utmSource = normaliseUtm(r.utm_source);
-  const utmMedium = normaliseUtm(r.utm_medium);
-  const utmCampaign = normaliseUtm(r.utm_campaign);
-  const attribution = [r.utm_source, r.utm_medium, r.utm_campaign, r.utm_content]
+  // Original text for display; grouping and filtering lower-case it separately.
+  const utmSource = cleanUtm(r.utm_source);
+  const utmMedium = cleanUtm(r.utm_medium);
+  const utmCampaign = cleanUtm(r.utm_campaign);
+  const attribution = [utmSource, utmMedium, utmCampaign, cleanUtm(r.utm_content)]
     .filter(Boolean)
     .join(" / ");
   return {
@@ -106,13 +107,16 @@ export const listDemoLeads = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     await assertSuperAdmin(supabase, userId);
 
-    const [{ data: rows, error }, owners] = await Promise.all([
+    const [{ data: rows, error, count }, owners] = await Promise.all([
       supabase
         .from("demo_enquiries")
         .select(
           "id, reference, name, email, practice, suburb, phone, stage, owner_id, next_follow_up_on, lost_reason, utm_source, utm_medium, utm_campaign, utm_content, created_at",
+          { count: "exact" },
         )
-        .order("created_at", { ascending: false }),
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(LEAD_ROW_CAP),
       listOwners(supabase),
     ]);
     if (error) throw new Error(error.message);
@@ -125,7 +129,7 @@ export const listDemoLeads = createServerFn({ method: "GET" })
           .select("enquiry_id")
           .eq("type", "stage_change")
           .eq("to_stage", "demo_booked")
-          .in("enquiry_id", leadIds)
+          .limit(5000)
       : { data: [], error: null };
     if (demoEventsError) throw new Error(demoEventsError.message);
     const demoReachedIds = new Set(
@@ -137,6 +141,10 @@ export const listDemoLeads = createServerFn({ method: "GET" })
       rows: leadRows.map((r: any) => mapRow(r, ownerNames, demoReachedIds.has(r.id))),
       owners,
       today: new Date().toISOString().slice(0, 10),
+      now: new Date().toISOString(),
+      // Rows beyond the data API's cap are not loaded, so the page must say so.
+      totalRows: count ?? leadRows.length,
+      capped: (count ?? leadRows.length) > leadRows.length,
     };
   });
 

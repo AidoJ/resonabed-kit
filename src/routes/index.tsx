@@ -258,7 +258,7 @@ function LandingPage() {
                 asChild
                 className="hidden h-10 rounded-full bg-white px-5 text-sm font-medium text-brand-indigo hover:bg-white/90 lg:inline-flex"
               >
-                <Link to="/demo" search={() => getUtm()}>
+                <Link to="/book-a-demo" search={() => getUtm()}>
                 Book a demo
               </Link>
               </Button>
@@ -346,7 +346,7 @@ function LandingPage() {
                 variant="outline"
                 className="h-12 rounded-full border-white/30 bg-transparent px-7 text-[15px] font-medium text-white hover:bg-white/10 hover:text-white"
               >
-                <Link to="/demo" search={() => getUtm()}>
+                <Link to="/book-a-demo" search={() => getUtm()}>
                 Book a free demo
               </Link>
               </Button>
@@ -381,7 +381,7 @@ function LandingPage() {
       {showMobileDemo ? (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 backdrop-blur md:hidden">
           <Button  asChild className="h-12 w-full rounded-full">
-                <Link to="/demo" search={() => getUtm()}>
+                <Link to="/book-a-demo" search={() => getUtm()}>
             Book a free demo
           </Link>
               </Button>
@@ -849,13 +849,13 @@ function LandingPage() {
         <div className="mt-10">
           <div className="flex flex-col items-center justify-center rounded-2xl border border-brand-violet/20 bg-background p-10 shadow-soft">
             <p className="mb-6 text-center text-muted-foreground">
-              Tell us about your practice. Tap the button and request a free demo.
+              Choose a time that works for you. Tap the button and pick a slot.
             </p>
             <Button
               asChild
               className="h-12 rounded-full bg-brand-violet px-8 text-[15px] font-medium text-white hover:bg-brand-violet-strong"
             >
-                <Link to="/demo" search={() => getUtm()}>
+                <Link to="/book-a-demo" search={() => getUtm()}>
               Book a free demo
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
@@ -917,7 +917,7 @@ function LandingPage() {
               variant="outline"
               className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
             >
-                <Link to="/demo" search={() => getUtm()}>
+                <Link to="/book-a-demo" search={() => getUtm()}>
               Book a free demo
             </Link>
               </Button>

@@ -119,9 +119,13 @@
 - [x] Tested end to end with temporary Home and clinic orders, cleaned up, numbering reset
 
 ## Demo enquiry campaign reporting
-- [x] Point public demo buttons to /demo; keep /book-a-demo available as a standalone Calendly page
+- [x] Demo buttons back on /book-a-demo (Calendly); /demo is reached from ads only
 - [x] Add Source column, Campaign filter and source summary tiles to the super-admin CRM
 - [x] Count reached demo from stage history or current Demo booked/Won stage, so a later Lost does not remove it
 - [x] Fire Lead after a successful /demo enquiry and use stored UTM tags with URL fallback
 - [x] Test with two temporary enquiries, including filters and stage history; remove the test records
+- [x] Package update reverted (email package back to its earlier version)
+- [x] Date filter (7/30/90 days, all time; default 30), No source tile, original source text shown, row-cap notice, tile-count tests
+- [x] Calendly bookings written to the CRM (signed webhook, safe to receive twice)
+- [ ] Link the Calendly account and press "Connect Calendly bookings" on the published leads page — needs the owner
 - [ ] Publish after owner review

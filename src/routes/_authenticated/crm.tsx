@@ -50,7 +50,16 @@ import {
   type LeadRow,
   type LeadStage,
 } from "@/lib/crm.functions";
-import { campaignOptions, summariseSources } from "@/lib/crm-reporting";
+import {
+  campaignOptions,
+  DATE_RANGES,
+  DEFAULT_DATE_RANGE,
+  filterByDateRange,
+  summariseSources,
+  utmKey,
+  type DateRange,
+} from "@/lib/crm-reporting";
+import { connectCalendlyBookings, getCalendlyBookingLink } from "@/lib/calendly-webhook.functions";
 
 export const Route = createFileRoute("/_authenticated/crm")({
   staticData: { sitemap: false },
@@ -103,11 +112,16 @@ function CrmPage() {
   const [unassignedOnly, setUnassignedOnly] = useState(false);
   const [search, setSearch] = useState("");
   const [campaignFilter, setCampaignFilter] = useState("all");
+  const [dateRange, setDateRange] = useState<DateRange>(DEFAULT_DATE_RANGE);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const campaigns = useMemo(() => campaignOptions(data?.rows ?? []), [data]);
+  const inRange = useMemo(
+    () => filterByDateRange(data?.rows ?? [], dateRange, data ? Date.parse(data.now) : 0),
+    [data, dateRange],
+  );
+  const campaigns = useMemo(() => campaignOptions(inRange), [inRange]);
   const filtered = useMemo(() => {
-    const rows = data?.rows ?? [];
+    const rows = inRange;
     const today = data?.today ?? "";
     const term = search.trim().toLowerCase();
     return rows.filter((r) => {
@@ -120,7 +134,10 @@ function CrmPage() {
       }
       if (unassignedOnly && r.ownerId) return false;
       if (campaignFilter === "none" && r.utmCampaign) return false;
-      if (campaignFilter.startsWith("campaign:") && r.utmCampaign !== campaignFilter.slice(9)) {
+      if (
+        campaignFilter.startsWith("campaign:") &&
+        utmKey(r.utmCampaign) !== campaignFilter.slice(9)
+      ) {
         return false;
       }
       if (term) {
@@ -129,7 +146,7 @@ function CrmPage() {
       }
       return true;
     });
-  }, [data, stageFilter, unassignedOnly, search, campaignFilter]);
+  }, [inRange, data, stageFilter, unassignedOnly, search, campaignFilter]);
   const sourceSummary = useMemo(() => summariseSources(filtered), [filtered]);
 
   if (ctxLoading || !isSuperAdmin || isLoading)
@@ -174,7 +191,30 @@ function CrmPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <CalendlyBookingLink />
+
+      {data?.capped ? (
+        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
+          Only the newest {data.rows.length.toLocaleString("en-AU")} of{" "}
+          {data.totalRows.toLocaleString("en-AU")} enquiries are loaded. The totals and the table on
+          this page leave out the older ones.
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Label htmlFor="date-filter">Received</Label>
+        <Select value={dateRange} onValueChange={(v) => setDateRange(v as DateRange)}>
+          <SelectTrigger id="date-filter" className="w-full sm:w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {DATE_RANGES.map((range) => (
+              <SelectItem key={range.value} value={range.value}>
+                {range.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Label htmlFor="campaign-filter">Campaign</Label>
         <Select value={campaignFilter} onValueChange={setCampaignFilter}>
           <SelectTrigger id="campaign-filter" className="w-full sm:w-64">
@@ -184,8 +224,8 @@ function CrmPage() {
             <SelectItem value="all">All campaigns</SelectItem>
             <SelectItem value="none">No campaign</SelectItem>
             {campaigns.map((campaign) => (
-              <SelectItem key={campaign} value={`campaign:${campaign}`}>
-                {campaign}
+              <SelectItem key={campaign.key} value={`campaign:${campaign.key}`}>
+                {campaign.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -261,6 +301,55 @@ function CrmPage() {
       </div>
 
       {selected ? <LeadDetail id={selected.id} onClose={() => setSelectedId(null)} /> : null}
+    </div>
+  );
+}
+
+function CalendlyBookingLink() {
+  const fetchStatus = useServerFn(getCalendlyBookingLink);
+  const connect = useServerFn(connectCalendlyBookings);
+  const queryClient = useQueryClient();
+  const { data: status } = useQuery({
+    queryKey: ["calendly-booking-link"],
+    queryFn: () => fetchStatus(),
+  });
+  const link = useMutation({
+    mutationFn: () => connect(),
+    onSuccess: async (result) => {
+      await queryClient.invalidateQueries({ queryKey: ["calendly-booking-link"] });
+      if (result.state === "connected") toast.success(result.message ?? "Calendly bookings connected");
+      else toast.error(result.message ?? "Calendly bookings could not be connected");
+    },
+    onError: (error) => toast.error((error as Error).message),
+  });
+  if (!status) return null;
+
+  const connected = status.state === "connected";
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm">
+      <p className="min-w-0 flex-1">
+        <span className="font-medium">Calendly bookings: </span>
+        {connected
+          ? "connected. New bookings appear here as Demo booked."
+          : status.state === "needs_account"
+            ? "not connected. The Calendly account is not linked to the app yet."
+            : status.state === "error"
+              ? "could not be checked."
+              : "not connected. Bookings made in Calendly are not reaching this page."}
+        {status.message && status.state !== "needs_account" ? (
+          <span className="block text-xs text-muted-foreground">{status.message}</span>
+        ) : null}
+      </p>
+      {status.state !== "needs_account" ? (
+        <Button
+          size="sm"
+          variant={connected ? "outline" : "default"}
+          onClick={() => link.mutate()}
+          disabled={link.isPending}
+        >
+          {link.isPending ? "Connecting…" : connected ? "Reconnect" : "Connect Calendly bookings"}
+        </Button>
+      ) : null}
     </div>
   );
 }

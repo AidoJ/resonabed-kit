@@ -152,7 +152,7 @@ function PractitionerLanding() {
       <section id="demo" className="start-wrap start-two start-section">
         <img className="start-demo-image" src={demo.url} alt="Client resting on a Resonabed table" loading="lazy" />
         <div><h2>Lie on it <em>before you decide</em>.</h2><p className="start-intro">We come to you in Brisbane, the Gold Coast or the Sunshine Coast for a free demo. Anywhere else, we walk you through it online.</p>
-          <Button asChild className="start-button"><Link to="/demo" search={() => getUtm()}>Book a free demo</Link></Button>
+          <Button asChild className="start-button"><Link to="/book-a-demo" search={() => getUtm()}>Book a free demo</Link></Button>
         </div>
       </section>
       <section className="start-wrap start-questions start-section">

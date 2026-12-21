@@ -906,6 +906,7 @@ export type Database = {
           body: string | null
           created_at: string
           enquiry_id: string
+          external_ref: string | null
           from_stage: string | null
           id: string
           to_stage: string | null
@@ -918,6 +919,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           enquiry_id: string
+          external_ref?: string | null
           from_stage?: string | null
           id?: string
           to_stage?: string | null
@@ -929,6 +931,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           enquiry_id?: string
+          external_ref?: string | null
           from_stage?: string | null
           id?: string
           to_stage?: string | null
@@ -2736,6 +2739,22 @@ export type Database = {
           sessions_30d: number
           sessions_total: number
         }[]
+      }
+      record_calendly_booking: {
+        Args: {
+          p_email: string
+          p_invitee_uri: string
+          p_name: string
+          p_note: string
+          p_phone: string
+          p_practice: string
+          p_suburb: string
+          p_utm_campaign: string
+          p_utm_content: string
+          p_utm_medium: string
+          p_utm_source: string
+        }
+        Returns: Json
       }
       super_admin_supporting_org: {
         Args: { _org_id: string; _user_id: string }

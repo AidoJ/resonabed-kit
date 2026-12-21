@@ -50,6 +50,13 @@
       "when": 1794438440653,
       "tag": "0006_restrict_billing_profile_read",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797838316149,
+      "tag": "0007_calendly_booking_intake",
+      "breakpoints": true
     }
   ]
 }
