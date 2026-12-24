@@ -50,8 +50,8 @@
 
 ## Ad landing pages and tracking
 
-- Site demo buttons link to /book-a-demo (Calendly) with UTM tags; /demo is the ad-only enquiry form. Calendly bookings reach the CRM through the signature-verified /api/public/hooks/calendly webhook, deduplicated in the database by invitee URI (record_calendly_booking), because the browser never sees booking details.
-- The app registers the Calendly webhook itself (src/lib/calendly-webhook.server.ts) with a generated signing key, since Calendly has no settings screen for webhooks and the key must never be shown.
+- Site demo buttons link to /book-a-demo (Calendly) with UTM tags; /demo is the ad-only enquiry form. Calendly bookings reach the CRM via the signature-verified /api/public/hooks/calendly webhook, deduplicated in the database by invitee URI, since the browser never sees booking details.
+- The app registers that webhook itself (src/lib/calendly-webhook.server.ts) with a generated signing key: Calendly has no webhook settings screen.
 
 - /start (practitioners) and /at-home (home buyers) are ad landing pages: no site navigation, `noindex`, out of the sitemap. /at-home avoids /home, which robots.txt blocks.
 - /car is the short link printed as the car-wrap QR code; it redirects to /start with car UTM tags. Never remove it.

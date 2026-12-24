@@ -129,3 +129,6 @@
 - [x] Calendly bookings written to the CRM (signed webhook, safe to receive twice)
 - [ ] Link the Calendly account and press "Connect Calendly bookings" on the published leads page — needs the owner
 - [ ] Publish after owner review
+
+## Safety briefing
+- [ ] Add the owner's extra items to the personal and professional safety briefing (severe mental health condition; During your session notes; thank-you line)
