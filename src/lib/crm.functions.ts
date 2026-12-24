@@ -123,14 +123,15 @@ export const listDemoLeads = createServerFn({ method: "GET" })
 
     const leadRows = rows ?? [];
     const leadIds = leadRows.map((r: any) => r.id as string);
-    const { data: demoEvents, error: demoEventsError } = leadIds.length > 0
+    const { data: demoEvents, error: demoEventsError, count: demoEventCount } = leadIds.length > 0
       ? await supabase
           .from("demo_enquiry_events")
-          .select("enquiry_id")
+          .select("enquiry_id", { count: "exact" })
           .eq("type", "stage_change")
           .eq("to_stage", "demo_booked")
-          .limit(5000)
-      : { data: [], error: null };
+          .order("created_at", { ascending: false })
+          .limit(LEAD_ROW_CAP)
+      : { data: [], error: null, count: 0 };
     if (demoEventsError) throw new Error(demoEventsError.message);
     const demoReachedIds = new Set(
       (demoEvents ?? []).map((event: any) => event.enquiry_id as string),
@@ -144,7 +145,9 @@ export const listDemoLeads = createServerFn({ method: "GET" })
       now: new Date().toISOString(),
       // Rows beyond the data API's cap are not loaded, so the page must say so.
       totalRows: count ?? leadRows.length,
-      capped: (count ?? leadRows.length) > leadRows.length,
+      capped:
+        (count ?? leadRows.length) > leadRows.length ||
+        (demoEventCount ?? 0) > (demoEvents ?? []).length,
     };
   });
 

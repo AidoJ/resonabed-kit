@@ -7,7 +7,7 @@
  * detail. The checklist below is shown for the reader to self-assess; their
  * answers are never transmitted or persisted.
  */
-export const HOME_SAFETY_VERSION = "HOME_SAFETY_V1" as const;
+export const HOME_SAFETY_VERSION = "HOME_SAFETY_V2" as const;
 
 export const HOME_SAFETY_HEADING = "Before you use your Resonabed";
 
@@ -25,13 +25,22 @@ export const HOME_SAFETY_POINTS: readonly string[] = [
   "Pregnancy",
   "Recent surgery, a blood clot, or acute inflammation",
   "Epilepsy or very low blood pressure",
+  "A severe mental health condition",
 ];
+
+export const HOME_SAFETY_DURING_HEADING = "During your session";
 
 /** Always applies, regardless of the checklist above. */
 export const HOME_SAFETY_GENERAL: readonly string[] = [
+  "Do not use the device under the influence of drugs or alcohol.",
+  "Children must be supervised by an adult at all times.",
+  "Please keep drinks and liquids away from the device.",
   "Stop the session if you feel unwell, dizzy or uncomfortable at any point.",
   "Keep the volume and intensity at a level that feels comfortable to you.",
 ];
+
+export const HOME_SAFETY_THANKS =
+  "Thank you for helping us keep every session safe and relaxing.";
 
 export const HOME_SAFETY_ATTESTATION =
   "I have read the notes above, I understand Resonabed is a relaxation product and not a " +

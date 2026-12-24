@@ -20,6 +20,9 @@ import { getScreeningContext } from "@/lib/screening.functions";
 import {
   SCREENING_CHECKLIST,
   SCREENING_ATTESTATION_TEXT,
+  SESSION_NOTES,
+  SESSION_NOTES_HEADING,
+  SESSION_NOTES_THANKS,
   isClearableItem,
 } from "@/lib/screening-checklist";
 import { ClearanceLetterDialog } from "@/components/screening/clearance-letter-dialog";
@@ -222,6 +225,16 @@ export function StepSafety({ value, onChange, clientId, onBlockingChange }: Prop
             )}
           </div>
         </div>
+      </div>
+
+      <div className="rounded-md border p-4">
+        <p className="text-sm font-medium">{SESSION_NOTES_HEADING}</p>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm">
+          {SESSION_NOTES.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+        <p className="text-muted-foreground mt-3 text-sm">{SESSION_NOTES_THANKS}</p>
       </div>
 
       {blocking.length > 0 ? (

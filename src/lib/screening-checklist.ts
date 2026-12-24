@@ -10,7 +10,7 @@
  * time. The database enforces the same rule (check constraint on
  * `client_clearance_letters` plus `public.client_item_cleared`).
  */
-export const SCREENING_CHECKLIST_VERSION = "SCREENING_CHECKLIST_V1" as const;
+export const SCREENING_CHECKLIST_VERSION = "SCREENING_CHECKLIST_V2" as const;
 
 export interface ScreeningItem {
   key: string;
@@ -27,6 +27,7 @@ export const SCREENING_CHECKLIST: readonly ScreeningItem[] = [
   { key: "acute_inflammation", label: "Acute inflammation", clearable: true },
   { key: "low_blood_pressure", label: "Severe low blood pressure", clearable: true },
   { key: "epilepsy", label: "Epilepsy", clearable: true },
+  { key: "severe_mental_health", label: "Severe mental health condition", clearable: true },
 ] as const;
 
 export const NON_CLEARABLE_ITEMS: readonly string[] = SCREENING_CHECKLIST.filter(
@@ -40,6 +41,19 @@ export function isClearableItem(key: string): boolean {
 export function screeningItemLabel(key: string): string {
   return SCREENING_CHECKLIST.find((i) => i.key === key)?.label ?? key;
 }
+
+/** Read with the client before the session starts. */
+export const SESSION_NOTES_HEADING = "During your session";
+
+export const SESSION_NOTES: readonly string[] = [
+  "Do not use the device under the influence of drugs or alcohol.",
+  "Children must be supervised by an adult at all times.",
+  "Please keep drinks and liquids away from the device.",
+  "Feel unwell or uncomfortable? Let your practitioner know straight away.",
+];
+
+export const SESSION_NOTES_THANKS =
+  "Thank you for helping us keep every session safe and relaxing.";
 
 export const SCREENING_ATTESTATION_TEXT =
   "I confirm that the answers above are true and complete to the best of my knowledge, " +

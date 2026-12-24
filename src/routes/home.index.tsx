@@ -14,10 +14,12 @@ import {
   HOME_DURATION_PRESETS,
   HOME_SAFETY_ATTESTATION,
   HOME_SAFETY_CHECK_LEAD,
+  HOME_SAFETY_DURING_HEADING,
   HOME_SAFETY_GENERAL,
   HOME_SAFETY_HEADING,
   HOME_SAFETY_INTRO,
   HOME_SAFETY_POINTS,
+  HOME_SAFETY_THANKS,
   HOME_SAFETY_VERSION,
   HOME_SESSION_REMINDER,
 } from "@/lib/home-safety";
@@ -425,7 +427,8 @@ function SafetyStep({
             </li>
           ))}
         </ul>
-        <ul className="mt-4 space-y-2 border-t pt-4">
+        <p className="mt-4 border-t pt-4 text-sm font-medium">{HOME_SAFETY_DURING_HEADING}</p>
+        <ul className="mt-3 space-y-2">
           {HOME_SAFETY_GENERAL.map((p) => (
             <li key={p} className="flex gap-3 text-sm text-muted-foreground">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/60" />
@@ -434,6 +437,8 @@ function SafetyStep({
           ))}
         </ul>
       </div>
+
+      <p className="text-sm">{HOME_SAFETY_THANKS}</p>
 
       {!firstRun ? (
         <p className="text-sm text-muted-foreground">{HOME_SESSION_REMINDER}</p>

@@ -131,4 +131,5 @@
 - [ ] Publish after owner review
 
 ## Safety briefing
-- [ ] Add the owner's extra items to the personal and professional safety briefing (severe mental health condition; During your session notes; thank-you line)
+- [x] Add the owner's extra items to the Home, Personal Session and clinic safety briefings (severe mental health condition, clearable by letter; During your session notes; thank-you line)
+- [ ] Publish after owner review
